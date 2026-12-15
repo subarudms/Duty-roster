@@ -31,7 +31,7 @@
       text-align: center;
       vertical-align: middle;
       padding: 4px 2px;
-      height: 28px;
+      height: 29px;
       word-break: keep-all;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -41,7 +41,7 @@
       color: #000000;
       font-weight: 900;
       font-size: 18px;
-      letter-spacing: 0.25em;
+      letter-spacing: 0.2em;
       padding: 8px 0;
       border: 1px solid #334155;
       border-bottom: none;
@@ -57,12 +57,12 @@
       font-weight: 700;
     }
     .bg-off-header {
-      background-color: #3895a8 !important;
+      background-color: #4BA3B8 !important;
       color: #ffffff;
       font-weight: 700;
     }
     .bg-off-cell {
-      background-color: #3895a8 !important;
+      background-color: #4BA3B8 !important;
       color: #ffffff;
       font-weight: 500;
     }
@@ -76,9 +76,11 @@
       color: #000000 !important;
       font-weight: 700;
     }
+
+    /* 互動格樣式 */
     .shift-cell-interactive {
       cursor: pointer;
-      transition: background-color 0.15s ease, transform 0.1s ease;
+      transition: background-color 0.15s ease;
       user-select: none;
     }
     .shift-cell-interactive:hover {
@@ -124,6 +126,47 @@
       vertical-align: middle;
     }
 
+    /* 節日彩蛋與特休徽章樣式 */
+    .holiday-banner-cell {
+      font-weight: 900;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: filter 0.15s ease;
+    }
+    .holiday-banner-cell:hover {
+      filter: brightness(0.93);
+    }
+    .holiday-date-cell {
+      font-weight: 900 !important;
+      cursor: pointer;
+    }
+    .holiday-mini-icon {
+      font-size: 10px;
+      margin-left: 1px;
+    }
+    .annual-leave-badge {
+      display: inline-block;
+      font-size: 9px;
+      line-height: 1;
+      padding: 2px 4px;
+      border-radius: 4px;
+      margin-left: 3px;
+      background-color: #fef08a;
+      color: #854d0e;
+      border: 1px solid #eab308;
+      font-weight: 800;
+      vertical-align: middle;
+    }
+    .off-cell-interactive {
+      cursor: pointer;
+      transition: filter 0.15s ease;
+      user-select: none;
+    }
+    .off-cell-interactive:hover {
+      filter: brightness(1.1);
+    }
+
     /* 備班可編輯格 */
     .backup-input {
       width: 100%;
@@ -158,6 +201,7 @@
         padding: 0 !important;
         box-shadow: none !important;
         border: none !important;
+        overflow: visible !important;
       }
       .roster-table {
         font-size: 11px !important;
@@ -194,7 +238,7 @@
         </div>
         <div>
           <h1 class="text-lg sm:text-xl font-bold tracking-wide">值班表一鍵自動產生器</h1>
-          <p class="text-xs text-slate-300">汽車展間專用・公平輪流 1 / 2 / 3 班自動排序系統</p>
+          <p class="text-xs text-slate-300">汽車展間專用・公平輪流 1 / 2 / 3 班自動排序・國定假日正日彩蛋與特休管理</p>
         </div>
       </div>
 
@@ -212,9 +256,15 @@
         <span class="text-slate-500">→</span>
         <span class="inline-flex items-center gap-1.5 text-sky-300 font-medium">
           <span class="w-5 h-5 rounded-full bg-sky-500/20 text-sky-300 flex items-center justify-center text-xs font-bold">3</span>
-          檢視公平性統計並匯出
+          微調/匯出列印
         </span>
       </div>
+
+      <!-- 後台管理入口按鈕 -->
+      <button id="btn-open-admin-top" type="button" class="px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-600 hover:to-violet-700 text-white text-xs sm:text-sm font-bold shadow-md flex items-center justify-center gap-1.5 transition shrink-0">
+        <span>⚙️</span>
+        後台管理（人員 / 假日 / 特休）
+      </button>
     </div>
   </header>
 
@@ -230,19 +280,50 @@
           </svg>
           排班表輸入與規則設定
         </h2>
-        <button id="btn-toggle-panel" type="button" class="xl:hidden text-xs px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-medium">
+        <button id="btn-toggle-panel" type="button" class="xl:hidden text-xs px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-medium">
           收合/展開
         </button>
       </div>
 
       <div id="input-panel-body" class="p-4 space-y-4">
+        <!-- 年份與月份選擇器（決定國定假日正日） -->
+        <div class="bg-rose-50/70 border border-rose-200 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-rose-900">📅 班表年份與月份（自動對應國定假日正日）</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <select id="select-year" class="rounded-xl border border-rose-300 px-3 py-2 text-sm font-bold bg-white text-slate-800 focus:ring-2 focus:ring-rose-400 outline-none">
+              <option value="2026">2026 年</option>
+              <option value="2027" selected>2027 年</option>
+              <option value="2028">2028 年</option>
+            </select>
+            <select id="select-month" class="rounded-xl border border-rose-300 px-3 py-2 text-sm font-bold bg-white text-slate-800 focus:ring-2 focus:ring-rose-400 outline-none">
+              <option value="1" selected>1 月</option>
+              <option value="2">2 月</option>
+              <option value="3">3 月</option>
+              <option value="4">4 月</option>
+              <option value="5">5 月</option>
+              <option value="6">6 月</option>
+              <option value="7">7 月</option>
+              <option value="8">8 月</option>
+              <option value="9">9 月</option>
+              <option value="10">10 月</option>
+              <option value="11">11 月</option>
+              <option value="12">12 月</option>
+            </select>
+          </div>
+          <p class="text-[11px] text-rose-800 leading-relaxed">
+            僅標示國定假日正日與自訂特殊假日；同仁排班移休（如 9、10、20 號休元旦）不會誤標為節日。
+          </p>
+        </div>
+
         <!-- 匯入方式按鈕列 -->
         <div class="grid grid-cols-2 gap-2">
           <button id="btn-load-sample" type="button" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-sm font-semibold transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
             </svg>
-            載入一月範本
+            載入 1 月範本
           </button>
 
           <label class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-300 text-sm font-semibold cursor-pointer transition">
@@ -257,17 +338,17 @@
         <!-- 直接貼上區 -->
         <div>
           <div class="flex items-center justify-between mb-1.5">
-            <label for="raw-input" class="text-xs font-bold text-slate-600">直接貼上排班表（支援 Excel / Google Sheets 複製貼上）</label>
+            <label for="raw-input" class="text-xs font-bold text-slate-600">直接貼上排班表（Excel / Google Sheets 複製貼上）</label>
             <button id="btn-clear-input" type="button" class="text-xs text-slate-400 hover:text-rose-600 underline">清空</button>
           </div>
           <textarea
             id="raw-input"
             rows="6"
-            placeholder="請從 Excel 或 Google Sheets 複製整個排班表（包含日期、星期、員工代號、姓名與每日 A/C/例/休）並貼於此處..."
+            placeholder="請從 Excel 或 Google 試算表複製整個排班表（包含日期、星期、員工代號、姓名與每日 A/C/例/休）並貼於此處..."
             class="w-full rounded-xl border border-slate-300 p-2.5 text-xs font-mono bg-slate-50 focus:bg-white focus:ring-2 focus:ring-rose-400 focus:border-rose-400 outline-none resize-y"
           ></textarea>
           <p class="text-[11px] text-slate-500 mt-1">
-            辨識規則：<span class="font-semibold text-slate-700">A</span>=早班、<span class="font-semibold text-slate-700">C</span>=晚班、<span class="font-semibold text-slate-700">例/休/國定假日</span>=藍色休假格、<span class="font-semibold text-slate-700">O</span>=不列入值班。
+            辨識規則：<span class="font-semibold text-slate-700">A</span>=早班、<span class="font-semibold text-slate-700">C</span>=晚班、<span class="font-semibold text-slate-700">例/休/特休/國定假日移休</span>=藍色休假格、<span class="font-semibold text-slate-700">O</span>=不列入值班。
           </p>
         </div>
 
@@ -278,7 +359,7 @@
             <input
               id="roster-title-input"
               type="text"
-              value="一月值班表"
+              value="2027 年 1 月值班表"
               class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium focus:ring-2 focus:ring-rose-400 focus:border-rose-400 outline-none"
             />
           </div>
@@ -306,7 +387,7 @@
             <div class="font-bold text-slate-800 mb-1">嚴格公平輪流規則（已啟用）</div>
             <div class="flex items-start gap-1.5">
               <span class="text-rose-600 font-bold">1.</span>
-              <span><strong>同班別絕對不連莊</strong>：上次早班排 1 班，下次早班絕不排 1 班；晚班規則相同（單人值班除外）。</span>
+              <span><strong>同班別絕對不連莊</strong>：上次早班排 1 班，下次早班絕不排 1 班；晚班同理（單人值班除外）。</span>
             </div>
             <div class="flex items-start gap-1.5">
               <span class="text-rose-600 font-bold">2.</span>
@@ -335,18 +416,16 @@
       <!-- 匯出與互動工具列 -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-3 no-print">
         <div class="flex flex-wrap items-center gap-2">
-          <span class="text-xs font-bold text-slate-500">高亮檢查同仁：</span>
-          <div id="highlight-pills" class="flex flex-wrap gap-1.5">
-            <!-- 動態產生同仁高亮按鈕 -->
-          </div>
-        </div>
+          <button id="btn-open-admin" type="button" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-300 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
+            <span>⚙️</span>
+            後台管理
+          </button>
 
-        <div class="flex flex-wrap items-center gap-2">
           <button id="btn-copy-table" type="button" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
             </svg>
-            複製值班表 (Excel)
+            複製到 Excel
           </button>
 
           <button id="btn-export-xlsx" type="button" class="px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-300 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
@@ -363,6 +442,12 @@
             列印 / 存 PDF
           </button>
         </div>
+
+        <!-- 人員快速高亮篩選按鈕列 -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs font-bold text-slate-500 mr-1">核對輪替：</span>
+          <div id="highlight-pills" class="flex flex-wrap items-center gap-1.5"></div>
+        </div>
       </div>
 
       <!-- 提示微調與合規狀態 -->
@@ -371,7 +456,7 @@
           <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
-          <span><strong>互動微調：</strong>點擊早/晚班姓名可互換 1/2/3 班順序；點擊上方姓名按鈕可檢視個人 <code>1→2→1→2</code> 軌跡。</span>
+          <span><strong>互動操作：</strong>點擊早/晚班姓名可互換 1/2/3 班；點擊藍色休假格姓名可一鍵切換 <code>特休</code>；點擊日期或節日彩蛋條可編輯假日設定。</span>
         </div>
         <span id="top-compliance-badge" class="shrink-0 px-2.5 py-1 rounded-full font-bold bg-emerald-100 text-emerald-800">
           ✓ 全月零同班別連莊
@@ -382,7 +467,7 @@
       <div id="print-area" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 sm:p-5 overflow-x-auto">
         <div class="min-w-[680px]">
           <!-- 粉紅/紅色漸層標題列 -->
-          <div id="roster-title-display" class="roster-title-bar text-center">一月值班表</div>
+          <div id="roster-title-display" class="roster-title-bar text-center">2027 年 1 月值班表</div>
 
           <!-- 值班主表 -->
           <table id="roster-table" class="roster-table">
@@ -408,7 +493,7 @@
                 <th colspan="3" class="bg-early-header">早班</th>
                 <th colspan="3" class="bg-late-header">晚班</th>
                 <th colspan="3" class="bg-off-header">休假</th>
-                <th colspan="2" class="bg-white text-black font-bold">備班</th>
+                <th colspan="2" class="bg-white text-black font-bold">備班 / 彩蛋</th>
               </tr>
               <tr class="text-[11px]">
                 <th class="bg-slate-100 text-slate-700 font-bold">1班</th>
@@ -429,40 +514,10 @@
             </tbody>
           </table>
 
-          <!-- 底部資訊列：圖例與聯絡電話（可點擊直接編輯） -->
+          <!-- 底部資訊列：圖例與聯絡電話（由後台人員名冊動態同步） -->
           <table class="roster-table contact-table mt-0" style="border-top: none;">
-            <tbody>
-              <tr>
-                <td colspan="2" class="bg-slate-100 font-bold text-xs">來店接序</td>
-                <td class="bg-black text-white font-bold">1</td>
-                <td class="bg-black text-white font-bold">2</td>
-                <td class="bg-black text-white font-bold">3</td>
-                <td colspan="8" class="text-left px-3 text-xs text-rose-600 font-bold" contenteditable="true" title="點擊可編輯備註">
-                  ※ 排序公平輪流，請同仁依 1 → 2 → 3 順序接序服務
-                </td>
-              </tr>
-              <tr>
-                <td colspan="2" class="bg-off-cell font-bold text-xs">休 假</td>
-                <td class="font-bold bg-slate-50" contenteditable="true">所長</td>
-                <td class="text-xs font-mono" contenteditable="true">0981896433</td>
-                <td class="font-bold bg-slate-50" contenteditable="true">陳媺媐</td>
-                <td class="text-xs font-mono" contenteditable="true">0933604101</td>
-                <td class="font-bold bg-slate-50" contenteditable="true">黃振瑞</td>
-                <td class="text-xs font-mono" contenteditable="true">0970000513</td>
-                <td colspan="5" class="bg-white text-[11px] text-slate-400">（點選電話格可直接編輯）</td>
-              </tr>
-              <tr>
-                <td colspan="2" class="bg-white border-b-0"></td>
-                <td class="font-bold bg-slate-50" contenteditable="true">洪瑞明</td>
-                <td class="text-xs font-mono" contenteditable="true"></td>
-                <td class="font-bold bg-slate-50" contenteditable="true">蔡威德</td>
-                <td class="text-xs font-mono" contenteditable="true">0927120031</td>
-                <td class="font-bold bg-slate-50" contenteditable="true">黃煒森</td>
-                <td class="text-xs font-mono" contenteditable="true">0936636387</td>
-                <td class="font-bold bg-slate-50" contenteditable="true">劉江偉</td>
-                <td class="text-xs font-mono" contenteditable="true">0931936724</td>
-                <td colspan="3" class="bg-white"></td>
-              </tr>
+            <tbody id="contact-tbody">
+              <!-- 由 renderContactTable() 動態產生 -->
             </tbody>
           </table>
         </div>
@@ -475,7 +530,7 @@
             <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
             </svg>
-            公平性統計儀表板
+            公平性統計儀表板（點擊任一列可高亮核對該同仁整月輪替）
           </h2>
           <span id="overall-fairness-badge" class="text-xs px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold">
             檢查中...
@@ -487,15 +542,13 @@
             <thead>
               <tr class="bg-slate-100 text-slate-700 text-xs uppercase border-b border-slate-200">
                 <th class="py-2.5 px-3 text-left">姓名</th>
-                <th class="py-2.5 px-2">早班總數</th>
                 <th class="py-2.5 px-2 bg-amber-50/60 text-amber-900">早班 1 班</th>
-                <th class="py-2.5 px-2">早班 2/3 班</th>
-                <th class="py-2.5 px-2">晚班總數</th>
                 <th class="py-2.5 px-2 bg-amber-50/60 text-amber-900">晚班 1 班</th>
-                <th class="py-2.5 px-2">晚班 2/3 班</th>
                 <th class="py-2.5 px-2 bg-amber-100/80 text-amber-950 font-bold">總計 1 班</th>
+                <th class="py-2.5 px-2">總上班天數</th>
                 <th class="py-2.5 px-2">休假天數</th>
-                <th class="py-2.5 px-3">同班別連莊次數</th>
+                <th class="py-2.5 px-2 text-amber-700">特休天數</th>
+                <th class="py-2.5 px-3">連莊檢查狀態</th>
               </tr>
             </thead>
             <tbody id="stats-tbody" class="divide-y divide-slate-200">
@@ -508,15 +561,172 @@
     </section>
   </main>
 
+  <!-- 後台管理彈窗：人員與電話 / 國定與特殊假日 / 特休管理 -->
+  <div id="admin-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="text-xl">⚙️</span>
+          <div>
+            <h3 class="font-bold text-base">班表後台管理系統</h3>
+            <p class="text-[11px] text-slate-300">修改或新增人員、管理國定/特殊假日彩蛋、標示特休人員（自動儲存）</p>
+          </div>
+        </div>
+        <button id="btn-close-admin" type="button" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center font-bold transition">
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Tabs -->
+      <div class="flex border-b border-slate-200 bg-slate-50 px-4 pt-2 gap-1 shrink-0 overflow-x-auto">
+        <button type="button" data-admin-tab="staff" class="admin-tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
+          👥 人員與電話管理
+        </button>
+        <button type="button" data-admin-tab="holidays" class="admin-tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-rose-600 text-rose-700 bg-white whitespace-nowrap">
+          🎉 國定與特殊假日設定
+        </button>
+        <button type="button" data-admin-tab="annual" class="admin-tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
+          🏖️ 特休假標示管理
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4">
+
+        <!-- Tab 1: 人員與電話管理 -->
+        <div id="admin-tab-staff" class="hidden space-y-4">
+          <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3.5 space-y-3">
+            <div class="font-bold text-sm text-indigo-900">新增人員（同步加入班表與底部聯絡電話表）</div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <div class="sm:col-span-3">
+                <label class="block text-xs font-bold text-slate-600 mb-1">員工代號</label>
+                <input id="admin-new-id" type="text" placeholder="如：80999" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm bg-white" />
+              </div>
+              <div class="sm:col-span-3">
+                <label class="block text-xs font-bold text-slate-600 mb-1">姓名 *</label>
+                <input id="admin-new-name" type="text" placeholder="請輸入姓名" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm bg-white" />
+              </div>
+              <div class="sm:col-span-4">
+                <label class="block text-xs font-bold text-slate-600 mb-1">聯絡電話</label>
+                <input id="admin-new-phone" type="text" placeholder="如：0912345678" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm bg-white" />
+              </div>
+              <div class="sm:col-span-2 flex items-end">
+                <button id="btn-add-staff" type="button" class="w-full py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-xs transition">
+                  + 新增
+                </button>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 text-xs text-slate-600">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input id="admin-new-is-manager" type="checkbox" class="rounded text-indigo-600" />
+                <span>設為主管理職 / 所長（預設排除排班，僅顯示於聯絡表）</span>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="font-bold text-sm text-slate-800">現有人員名冊（修改將同步更新班表與底部通訊錄）</h4>
+              <button id="btn-reset-directory" type="button" class="text-xs text-slate-500 hover:text-rose-600 underline">還原預設通訊錄</button>
+            </div>
+            <div id="admin-staff-list" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- Tab 2: 國定與特殊假日設定 -->
+        <div id="admin-tab-holidays" class="space-y-4">
+          <div class="bg-sky-50 border border-sky-200 rounded-xl px-3.5 py-2.5 text-xs text-sky-900 font-medium">
+            📌 <strong>規則說明：</strong>僅標示國定假日正日與自訂特殊假日；同仁排班移休（如 9、10、20 號休元旦）不會誤標為節日。
+          </div>
+
+          <div class="bg-rose-50/70 border border-rose-200 rounded-xl p-3.5 space-y-3">
+            <div class="font-bold text-sm text-rose-900">新增或修改指定日期的節日彩蛋（<span id="admin-holiday-ym-label">2027 年 1 月</span>）</div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <div class="sm:col-span-3">
+                <label class="block text-xs font-bold text-slate-600 mb-1">選擇日期</label>
+                <select id="admin-holiday-date" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm bg-white"></select>
+              </div>
+              <div class="sm:col-span-4">
+                <label class="block text-xs font-bold text-slate-600 mb-1">節日類型（含配色彩蛋）</label>
+                <select id="admin-holiday-preset" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm bg-white"></select>
+              </div>
+              <div class="sm:col-span-5">
+                <label class="block text-xs font-bold text-slate-600 mb-1">備班彩蛋橫幅文字（可自訂）</label>
+                <input id="admin-holiday-label" type="text" placeholder="留空則使用預設節日名稱" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white" />
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+              <button id="btn-save-holiday" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-xs transition">
+                + 套用節日標示
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="font-bold text-sm text-slate-800">本月生效之國定 / 特殊假日</h4>
+              <button id="btn-reset-month-holidays" type="button" class="text-xs text-slate-500 hover:text-rose-600 underline">還原官方預設假日</button>
+            </div>
+            <div id="admin-holiday-list" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- Tab 3: 特休假標示管理 -->
+        <div id="admin-tab-annual" class="hidden space-y-4">
+          <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-3.5 space-y-3">
+            <div class="font-bold text-sm text-amber-900">為指定日期與同仁標示「特休」</div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <div class="sm:col-span-3">
+                <label class="block text-xs font-bold text-slate-600 mb-1">選擇日期</label>
+                <select id="admin-annual-date" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm bg-white"></select>
+              </div>
+              <div class="sm:col-span-4">
+                <label class="block text-xs font-bold text-slate-600 mb-1">選擇人員</label>
+                <select id="admin-annual-staff" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm bg-white"></select>
+              </div>
+              <div class="sm:col-span-3">
+                <label class="block text-xs font-bold text-slate-600 mb-1">假別標籤</label>
+                <input id="admin-annual-tag" type="text" value="特休" placeholder="例如：特休" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white" />
+              </div>
+              <div class="sm:col-span-2 flex items-end">
+                <button id="btn-add-annual" type="button" class="w-full py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-bold shadow-xs transition">
+                  + 標示
+                </button>
+              </div>
+            </div>
+            <p class="text-[11px] text-amber-800">
+              說明：若該同仁當天原本有排早/晚班，標示特休後會自動移至藍色休假格並重排當日 1/2/3 班順位。
+            </p>
+          </div>
+
+          <div>
+            <h4 class="font-bold text-sm text-slate-800 mb-2">本月已標示之特休名單</h4>
+            <div id="admin-annual-list" class="space-y-2"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex items-center justify-between shrink-0">
+        <span class="text-xs text-slate-500">所有設定已即時生效並自動儲存在本機瀏覽器。</span>
+        <button id="btn-done-admin" type="button" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition">
+          完成並關閉
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
-    // 1. 修正後的一月份排班表範本資料（30號劉江偉為 C 晚班、黃振瑞為 A 早班）
+    // 1. 預設內建 2027 年 1 月排班表範本（30 號劉江偉為 C 晚班，31 號為例）
     // =========================================================================
     const JANUARY_SAMPLE_TSV = [
       "員工代號\t日期\t1\t2\t3\t4\t5\t6\t7\t8\t9\t10\t11\t12\t13\t14\t15\t16\t17\t18\t19\t20\t21\t22\t23\t24\t25\t26\t27\t28\t29\t30\t31",
       "\t星期\t五\t六\t日\t一\t二\t三\t四\t五\t六\t日\t一\t二\t三\t四\t五\t六\t日\t一\t二\t三\t四\t五\t六\t日\t一\t二\t三\t四\t五\t六\t日",
       "80278\t陳德珊\t元旦\tO\t例\tO\tO\tO\t休\tO\tO\t例\tO\tO\tO\t休\tO\tO\t例\tO\tO\tO\t休\tO\tO\t例\tO\tO\tO\t休\tO\tO\t例",
-      "80210\t陳媺媐\t休\tA\tC\t例\tA\tC\t休\tA\tC\t元旦\tA\tC\t例\tA\tC\t休\tA\tC\t例\tA\tC\t休\tA\tC\t例\tA\tC\t休\tA\tC\tA",
+      "80210\t陳嫩嬰\t休\tA\tC\t例\tA\tC\t休\tA\tC\t元旦\tA\tC\t例\tA\tC\t休\tA\tC\t例\tA\tC\t休\tA\tC\t例\tA\tC\t休\tA\tC\tA",
       "80267\t蔡威德\tC\t休\tA\tC\t例\tA\tC\t休\tA\tC\t例\tA\tC\t休\tA\tC\t例\tA\tC\t元旦\tA\tC\t休\tA\tC\t例\tA\tC\t休\tA\tC",
       "80344\t黃振瑞\tA\tC\t例\tA\tC\t休\tA\tC\t元旦\tA\tC\t例\tA\tC\t休\tA\tC\t例\tA\tC\t休\tA\tC\t例\tA\tC\t休\tA\tC\tA\t例",
       "40638\t洪瑞明\tA\t休\tC\tA\t例\tC\tA\t休\tC\tA\t例\tC\tA\t休\tC\tA\t例\tC\tA\t元旦\tC\tA\t休\tC\tA\t例\tC\tA\t休\tC\tA",
@@ -524,21 +734,116 @@
       "80362\t劉江偉\tC\tA\t例\tC\tA\t休\tC\tA\t元旦\tC\tA\t例\tC\tA\t休\tC\tA\t例\tC\tA\t休\tC\tA\t例\tC\tA\t休\tC\tA\tC\t例"
     ].join("\n");
 
-    // 1/1 初始排序偏好（同分時：洪瑞明優先於黃振瑞，蔡威德優先於劉江偉）
-    const INITIAL_TIE_BREAK_ORDER = ["洪瑞明", "蔡威德", "黃煒森", "陳媺媐", "黃振瑞", "劉江偉"];
+    // 1/1 初始排序偏好（早班洪瑞明1、黃振瑞2；晚班蔡威德1、劉江偉2）
+    const INITIAL_TIE_BREAK_ORDER = ["洪瑞明", "蔡威德", "黃煒森", "陳嫩嬰", "黃振瑞", "劉江偉"];
 
-    // 全域狀態管理
-    let parsedSchedule = {
-      dates: [],
-      weekdays: [],
-      employees: [],
-      warnings: []
+    // 預設人員通訊錄
+    const DEFAULT_STAFF_DIRECTORY = [
+      { id: "80278", name: "所長", phone: "0981896433", isManager: true },
+      { id: "80210", name: "陳嫩嬰", phone: "0933604101", isManager: false },
+      { id: "80344", name: "黃振瑞", phone: "0970000513", isManager: false },
+      { id: "40638", name: "洪瑞明", phone: "", isManager: false },
+      { id: "80267", name: "蔡威德", phone: "0927120031", isManager: false },
+      { id: "80385", name: "黃煒森", phone: "0936636387", isManager: false },
+      { id: "80362", name: "劉江偉", phone: "0931936724", isManager: false }
+    ];
+
+    // 10 種國定假日與特殊假日彩蛋配色主題庫
+    const HOLIDAY_PRESETS = {
+      newyear:   { name: "元旦",          defaultLabel: "元旦快樂",   icon: "🎆", bg: "#dc2626", text: "#fef08a", dateBg: "#ffe4e6", dateText: "#be123c" },
+      lunar:     { name: "年假 / 春節",   defaultLabel: "新春快樂",   icon: "🧧", bg: "#b91c1c", text: "#fef08a", dateBg: "#fee2e2", dateText: "#991b1b" },
+      election:  { name: "選舉假",        defaultLabel: "選舉投票日", icon: "🗳️", bg: "#4338ca", text: "#ffffff", dateBg: "#e0e7ff", dateText: "#3730a3" },
+      peace228:  { name: "228和平紀念日", defaultLabel: "和平紀念日", icon: "🕊️", bg: "#0284c7", text: "#ffffff", dateBg: "#e0f2fe", dateText: "#0369a1" },
+      qingming:  { name: "兒童 / 清明",   defaultLabel: "清明連假",   icon: "🌿", bg: "#15803d", text: "#ffffff", dateBg: "#dcfce7", dateText: "#166534" },
+      dragon:    { name: "端午節",        defaultLabel: "端午安康",   icon: "🐉", bg: "#0f766e", text: "#fef08a", dateBg: "#ccfbf1", dateText: "#115e59" },
+      midautumn: { name: "中秋節",        defaultLabel: "中秋快樂",   icon: "🌕", bg: "#d97706", text: "#ffffff", dateBg: "#fef3c7", dateText: "#92400e" },
+      national:  { name: "國慶日",        defaultLabel: "雙十國慶",   icon: "🎉", bg: "#e11d48", text: "#ffffff", dateBg: "#ffe4e6", dateText: "#9f1239" },
+      christmas: { name: "聖誕節",        defaultLabel: "聖誕快樂",   icon: "🎄", bg: "#16a34a", text: "#ffffff", dateBg: "#dcfce7", dateText: "#15803d" },
+      custom:    { name: "自訂特殊假",    defaultLabel: "特殊假日",   icon: "✨", bg: "#7c3aed", text: "#ffffff", dateBg: "#f3e8ff", dateText: "#6b21a8" }
     };
 
+    // 台灣官方國定假日正日行事曆（僅於正日顯示，絕不因同仁移休而誤標）
+    const OFFICIAL_FIXED_HOLIDAYS = {
+      "1-1":   { presetKey: "newyear",  label: "元旦快樂",   icon: "🎆" },
+      "2-28":  { presetKey: "peace228", label: "和平紀念日", icon: "🕊️" },
+      "4-4":   { presetKey: "qingming", label: "兒童節快樂", icon: "🎈" },
+      "4-5":   { presetKey: "qingming", label: "清明連假",   icon: "🌿" },
+      "5-1":   { presetKey: "custom",   label: "勞動節快樂", icon: "💪" },
+      "10-10": { presetKey: "national", label: "雙十國慶",   icon: "🎉" },
+      "12-25": { presetKey: "christmas",label: "聖誕快樂",   icon: "🎄" }
+    };
+
+    const OFFICIAL_LUNAR_HOLIDAYS = {
+      "2026": {
+        "2-16": { presetKey: "lunar",     label: "除夕圍爐", icon: "🧧" },
+        "2-17": { presetKey: "lunar",     label: "新春快樂", icon: "🧧" },
+        "2-18": { presetKey: "lunar",     label: "新春快樂", icon: "🧧" },
+        "2-19": { presetKey: "lunar",     label: "新春快樂", icon: "🧧" },
+        "6-19": { presetKey: "dragon",    label: "端午安康", icon: "🐉" },
+        "9-25": { presetKey: "midautumn", label: "中秋快樂", icon: "🌕" }
+      },
+      "2027": {
+        "2-5":  { presetKey: "lunar",     label: "除夕圍爐", icon: "🧧" },
+        "2-6":  { presetKey: "lunar",     label: "新春快樂", icon: "🧧" },
+        "2-7":  { presetKey: "lunar",     label: "新春快樂", icon: "🧧" },
+        "2-8":  { presetKey: "lunar",     label: "新春快樂", icon: "🧧" },
+        "6-9":  { presetKey: "dragon",    label: "端午安康", icon: "🐉" },
+        "9-15": { presetKey: "midautumn", label: "中秋快樂", icon: "🌕" }
+      }
+    };
+
+    const STORAGE_KEY_DIR = "duty_roster_staff_directory_v3";
+    const STORAGE_KEY_CUSTOM_HOLIDAYS = "duty_roster_custom_holidays_v3";
+    const STORAGE_KEY_ANNUAL = "duty_roster_annual_leaves_v3";
+
+    function loadStorageJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function saveStorageJSON(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {
+        // 忽略無痕或 iFrame 限制
+      }
+    }
+
+    // 全域狀態管理
+    let selectedYear = 2027;
+    let selectedMonth = 1;
+    let parsedSchedule = { dates: [], weekdays: [], employees: [], warnings: [] };
+    let staffDirectory = loadStorageJSON(STORAGE_KEY_DIR, JSON.parse(JSON.stringify(DEFAULT_STAFF_DIRECTORY)));
+    // customHolidays 以 "YYYY-M-D" 為鍵，值為 { presetKey, label, icon? } 或 { disabled: true }
+    let customHolidays = loadStorageJSON(STORAGE_KEY_CUSTOM_HOLIDAYS, {});
+    let annualLeaveMarks = loadStorageJSON(STORAGE_KEY_ANNUAL, {});
     let lastParsedRawText = "";
     let generatedRoster = [];
     let highlightedStaff = null;
-    let currentViolations = new Set(); // 儲存連莊違規格子的 key: `${dayIdx}-${shiftType}-${name}`
+    let currentViolations = new Set();
+
+    // 嚴格取得某日的國定假日正日或使用者自訂特殊假日（絕不從同仁排班移休推斷）
+    function getOfficialHoliday(year, month, dayStr) {
+      const mdKey = `${month}-${parseInt(dayStr, 10)}`;
+      const lunarMap = OFFICIAL_LUNAR_HOLIDAYS[String(year)] || {};
+      if (lunarMap[mdKey]) return { ...lunarMap[mdKey], isOfficial: true };
+      if (OFFICIAL_FIXED_HOLIDAYS[mdKey]) return { ...OFFICIAL_FIXED_HOLIDAYS[mdKey], isOfficial: true };
+      return null;
+    }
+
+    function getHolidayForDate(year, month, dayStr) {
+      const ymdKey = `${year}-${month}-${parseInt(dayStr, 10)}`;
+      if (Object.prototype.hasOwnProperty.call(customHolidays, ymdKey)) {
+        const custom = customHolidays[ymdKey];
+        if (custom && custom.disabled) return null;
+        return { ...custom, isCustom: true };
+      }
+      return getOfficialHoliday(year, month, dayStr);
+    }
 
     // =========================================================================
     // 2. Toast 提示工具（絕不使用 alert）
@@ -567,7 +872,6 @@
     function extractDayNumber(cellText) {
       const s = String(cellText || "").trim();
       if (!s) return null;
-      // 支援 "1", "01", "1日", "1/1", "2026/1/1", "1-1"
       if (/^\d{1,2}$/.test(s)) return parseInt(s, 10);
       const daySuffix = s.match(/^(\d{1,2})日$/);
       if (daySuffix) return parseInt(daySuffix[1], 10);
@@ -577,7 +881,6 @@
     }
 
     function parseMatrixToSchedule(matrix) {
-      // 過濾完全空白的列
       const rows = matrix
         .map(row => row.map(cell => (cell === null || cell === undefined ? "" : String(cell).trim())))
         .filter(row => row.some(cell => cell !== ""));
@@ -586,7 +889,6 @@
         throw new Error("排班表資料列數不足，請確認是否包含日期與員工班別。");
       }
 
-      // 尋找包含連續日期 1, 2, 3... 的列
       let dateRowIdx = -1;
       let dateStartCol = -1;
 
@@ -609,7 +911,6 @@
         throw new Error("找不到日期列（需包含連續的 1, 2, 3...，請確認有一起複製日期標題列）。");
       }
 
-      // 擷取日期陣列
       const dates = [];
       for (let c = dateStartCol; c < rows[dateRowIdx].length; c++) {
         const dayNum = extractDayNumber(rows[dateRowIdx][c]);
@@ -621,11 +922,8 @@
       }
 
       const numDays = dates.length;
-      if (numDays === 0) {
-        throw new Error("無法解析日期欄位。");
-      }
+      if (numDays === 0) throw new Error("無法解析日期欄位。");
 
-      // 檢查下一列是否為星期列
       let weekdayRowIdx = -1;
       let weekdays = new Array(numDays).fill("");
       const weekdayChars = ["一", "二", "三", "四", "五", "六", "日"];
@@ -640,7 +938,6 @@
         }
       }
 
-      // 解析員工資料列
       const empStartRow = Math.max(dateRowIdx, weekdayRowIdx) + 1;
       const employees = [];
       const warnings = [];
@@ -662,8 +959,6 @@
           id = "";
         }
         if (!name) continue;
-
-        // 略過明顯的合計/備註列
         if (/^(合計|總計|備註|人數|早班|晚班|休假)$/.test(name)) continue;
 
         const actualCols = row.length - dateStartCol;
@@ -681,7 +976,6 @@
         }
 
         const hasO = shifts.some(s => s.toUpperCase() === "O");
-
         employees.push({
           id,
           name,
@@ -700,10 +994,8 @@
 
     function parseRawText(text) {
       const lines = text.split(/\r?\n/).filter(line => line.trim() !== "");
-      if (lines.length === 0) {
-        throw new Error("輸入內容為空。");
-      }
-      // 判斷分隔符號：優先 Tab，其次逗號，最後多個空白
+      if (lines.length === 0) throw new Error("輸入內容為空。");
+
       const hasTab = lines.some(line => line.includes("\t"));
       let matrix;
       if (hasTab) {
@@ -777,17 +1069,17 @@
     }
 
     // =========================================================================
-    // 5. 核心演算法：嚴格早/晚班獨立不連莊 + 公平輪流排序
+    // 5. 核心演算法：嚴格早/晚班獨立不連莊 + 跨班公平輪流排序
     // =========================================================================
     function generateRoster() {
       try {
         const rawText = document.getElementById("raw-input").value.trim();
         if (!rawText) {
-          showToast("請先貼上排班表或點擊「載入一月範本」", "error");
+          showToast("請先貼上排班表或點擊「載入 1 月範本」", "error");
           return;
         }
 
-        // 若文字內容有變更或尚未解析，立刻重新解析
+        // 每次按下「一鍵產生值班表」皆檢查最新輸入並即時重新解析
         if (rawText !== lastParsedRawText || parsedSchedule.employees.length === 0) {
           parsedSchedule = parseRawText(rawText);
           lastParsedRawText = rawText;
@@ -802,7 +1094,6 @@
           return;
         }
 
-        // 初始化每位同仁的獨立早/晚班追蹤狀態
         const state = {};
         activeEmployees.forEach((emp, index) => {
           const prefIdx = INITIAL_TIE_BREAK_ORDER.indexOf(emp.name);
@@ -810,7 +1101,7 @@
             tieBreakOrder: prefIdx !== -1 ? prefIdx : 100 + index,
             lastMorningRank: null,
             lastEveningRank: null,
-            lastAnyRank: null,
+            lastOverallRank: null,
             morningFirstCount: 0,
             eveningFirstCount: 0,
             totalFirstCount: 0,
@@ -820,7 +1111,6 @@
           };
         });
 
-        // 嚴格早/晚班排序比較函式
         function sortShiftGroup(names, shiftType) {
           if (names.length <= 1) return [...names];
           const isMorning = shiftType === "early";
@@ -829,39 +1119,35 @@
             const sa = state[a];
             const sb = state[b];
 
-            // 第一優先（硬性規則 — 同班別絕對不連莊）
-            const aLastSame = isMorning ? sa.lastMorningRank : sa.lastEveningRank;
-            const bLastSame = isMorning ? sb.lastMorningRank : sb.lastEveningRank;
-            const aSameWas1 = aLastSame === 1 ? 1 : 0;
-            const bSameWas1 = bLastSame === 1 ? 1 : 0;
+            // 1. 硬性規則：同班別絕對不連莊（上次該班別為 1 班者排後）
+            const aSameWas1 = (isMorning ? sa.lastMorningRank : sa.lastEveningRank) === 1 ? 1 : 0;
+            const bSameWas1 = (isMorning ? sb.lastMorningRank : sb.lastEveningRank) === 1 ? 1 : 0;
             if (aSameWas1 !== bSameWas1) return aSameWas1 - bSameWas1;
 
-            // 第二優先（該班別累計第 1 班次數較少者優先）
+            // 2. 跨班別輪流公平：上次值任意班別非第 1 班者優先
+            const aOverallWas1 = sa.lastOverallRank === 1 ? 1 : 0;
+            const bOverallWas1 = sb.lastOverallRank === 1 ? 1 : 0;
+            if (aOverallWas1 !== bOverallWas1) return aOverallWas1 - bOverallWas1;
+
+            // 3. 該班別累計 1 班次數較少者優先
             const aSameCount = isMorning ? sa.morningFirstCount : sa.eveningFirstCount;
             const bSameCount = isMorning ? sb.morningFirstCount : sb.eveningFirstCount;
             if (aSameCount !== bSameCount) return aSameCount - bSameCount;
 
-            // 第三優先（跨班別輪流公平：上次值任意班別非第 1 班者優先）
-            const aAnyWas1 = sa.lastAnyRank === 1 ? 1 : 0;
-            const bAnyWas1 = sb.lastAnyRank === 1 ? 1 : 0;
-            if (aAnyWas1 !== bAnyWas1) return aAnyWas1 - bAnyWas1;
-
-            // 第四優先（整月總 1 班次數較少者優先）
+            // 4. 整月總計 1 班次數較少者優先
             if (sa.totalFirstCount !== sb.totalFirstCount) return sa.totalFirstCount - sb.totalFirstCount;
 
-            // 第五優先（距離上次當該班別第 1 班最久者優先，再比距離上次任意第 1 班最久者）
+            // 5. 距離上次 1 班天數最久者優先
             const aLastSameDay = isMorning ? sa.lastMorningFirstDay : sa.lastEveningFirstDay;
             const bLastSameDay = isMorning ? sb.lastMorningFirstDay : sb.lastEveningFirstDay;
             if (aLastSameDay !== bLastSameDay) return aLastSameDay - bLastSameDay;
-
             if (sa.lastAnyFirstDay !== sb.lastAnyFirstDay) return sa.lastAnyFirstDay - sb.lastAnyFirstDay;
 
-            // 1/1 初始排序與平手穩定序號
+            // 6. 初始排序偏好
             return sa.tieBreakOrder - sb.tieBreakOrder;
           });
         }
 
-        // 更新排定後的狀態
         function commitShiftGroup(sortedNames, shiftType, dayIdx) {
           const isMorning = shiftType === "early";
           sortedNames.forEach((name, idx) => {
@@ -872,7 +1158,7 @@
             } else {
               s.lastEveningRank = rank;
             }
-            s.lastAnyRank = rank;
+            s.lastOverallRank = rank;
 
             if (rank === 1) {
               if (isMorning) {
@@ -888,27 +1174,30 @@
           });
         }
 
-        // 逐日產生值班表
         generatedRoster = [];
         const numDays = parsedSchedule.dates.length;
 
         for (let d = 0; d < numDays; d++) {
+          const dateStr = parsedSchedule.dates[d];
           const earlyRaw = [];
           const lateRaw = [];
           const offRaw = [];
 
+          // 注意：絕不因為同仁該天寫「元旦/國定假日移休」而觸發該日節日彩蛋，
+          // 同仁移休單純歸入藍色休假格。
           activeEmployees.forEach(emp => {
             const code = (emp.shifts[d] || "").trim();
             const upper = code.toUpperCase();
             if (!code || upper === "O") {
-              // 空白或 O 絕不誤判成休假
               return;
             } else if (upper === "A") {
               earlyRaw.push(emp.name);
             } else if (upper === "C") {
               lateRaw.push(emp.name);
             } else {
-              // 例、休、元旦、國定、特休、補休等歸類至藍色休假格
+              if (/特/.test(code) && !annualLeaveMarks[`${dateStr}-${emp.name}`]) {
+                annualLeaveMarks[`${dateStr}-${emp.name}`] = code === "特" ? "特休" : code;
+              }
               offRaw.push({ name: emp.name, code });
             }
           });
@@ -920,7 +1209,7 @@
           commitShiftGroup(lateSorted, "late", d);
 
           generatedRoster.push({
-            date: parsedSchedule.dates[d],
+            date: dateStr,
             weekday: parsedSchedule.weekdays[d] || "",
             early: earlySorted,
             late: lateSorted,
@@ -941,10 +1230,11 @@
       computeViolationsAndStats();
       renderRosterTable();
       renderHighlightPills();
+      renderContactTable();
     }
 
     // =========================================================================
-    // 6. 渲染傳統展間值班表 + 互動點擊互換 + 軌跡標籤 + 連莊警示
+    // 6. 渲染展間值班表 + 國定假日正日彩蛋 + 特休徽章 + 互動微調
     // =========================================================================
     function renderRosterTable() {
       const titleInput = document.getElementById("roster-title-input").value.trim() || "值班表";
@@ -955,104 +1245,210 @@
 
       generatedRoster.forEach((day, dayIdx) => {
         const tr = document.createElement("tr");
+        const holidayInfo = getHolidayForDate(selectedYear, selectedMonth, day.date);
+        const holidayPreset = holidayInfo ? (HOLIDAY_PRESETS[holidayInfo.presetKey] || HOLIDAY_PRESETS.custom) : null;
+        const holidayIcon = holidayInfo ? (holidayInfo.icon || holidayPreset.icon) : "";
 
+        // 日期欄
         const tdDate = document.createElement("td");
-        tdDate.className = "font-medium bg-white";
-        tdDate.textContent = day.date;
+        if (holidayPreset) {
+          tdDate.className = "holiday-date-cell";
+          tdDate.style.backgroundColor = holidayPreset.dateBg;
+          tdDate.style.color = holidayPreset.dateText;
+          tdDate.innerHTML = `<span>${day.date}</span><span class="holiday-mini-icon">${holidayIcon}</span>`;
+          tdDate.title = `${holidayInfo.label || holidayPreset.defaultLabel}（點擊編輯假日彩蛋）`;
+        } else {
+          tdDate.className = "font-medium bg-white cursor-pointer hover:bg-rose-50";
+          tdDate.textContent = day.date;
+          tdDate.title = "點擊可為此日設定特殊假日彩蛋";
+        }
+        tdDate.addEventListener("click", () => openAdminModal("holidays", day.date));
         tr.appendChild(tdDate);
 
+        // 星期欄
         const tdWeek = document.createElement("td");
         tdWeek.textContent = day.weekday;
-        if (day.weekday === "六") tdWeek.className = "bg-sat";
-        else if (day.weekday === "日") tdWeek.className = "bg-sun";
-        else tdWeek.className = "bg-white";
+        if (holidayPreset) {
+          tdWeek.style.backgroundColor = holidayPreset.dateBg;
+          tdWeek.style.color = holidayPreset.dateText;
+          tdWeek.className = "font-bold";
+        } else if (day.weekday === "六") {
+          tdWeek.className = "bg-sat";
+        } else if (day.weekday === "日") {
+          tdWeek.className = "bg-sun";
+        } else {
+          tdWeek.className = "bg-white";
+        }
         tr.appendChild(tdWeek);
 
-        // 早班 3 欄（1班、2班、3班）
+        // 早班 3 欄
         for (let i = 0; i < 3; i++) {
           const td = document.createElement("td");
           const name = day.early[i] || "";
+          td.className = "bg-white";
           if (name) {
-            td.className = "bg-white shift-cell-interactive";
             const isViolation = currentViolations.has(`${dayIdx}-early-${name}`);
-            if (isViolation) td.classList.add("violation-cell");
-            if (highlightedStaff === name) td.classList.add("highlight-staff");
-
+            const isHighlighted = highlightedStaff === name;
             let html = `<span>${name}</span>`;
-            if (highlightedStaff === name) {
-              html += `<span class="rank-tag bg-amber-600 text-white">早${i + 1}</span>`;
+            if (isHighlighted) {
+              const badgeBg = i === 0 ? "bg-rose-600 text-white" : "bg-slate-700 text-white";
+              html += `<span class="rank-tag ${badgeBg}">早${i + 1}</span>`;
             }
             if (isViolation) {
               html += `<span class="violation-badge">連莊</span>`;
+              td.classList.add("violation-cell");
             }
             td.innerHTML = html;
-            td.title = `早班 ${i + 1} 班：${name}（點擊與同班下一位互換順序）`;
-            td.addEventListener("click", () => swapShiftOrder(dayIdx, "early", i));
-          } else {
-            td.className = "bg-white";
+            if (isHighlighted && !isViolation) td.classList.add("highlight-staff");
+            if (day.early.length >= 2) {
+              td.classList.add("shift-cell-interactive");
+              td.title = "點擊與同班夥伴互換 1 / 2 / 3 班順序";
+              td.addEventListener("click", () => swapShiftOrder(dayIdx, "early", i));
+            }
           }
           tr.appendChild(td);
         }
 
-        // 晚班 3 欄（1班、2班、3班）
+        // 晚班 3 欄
         for (let i = 0; i < 3; i++) {
           const td = document.createElement("td");
           const name = day.late[i] || "";
+          td.className = "bg-white";
           if (name) {
-            td.className = "bg-white shift-cell-interactive";
             const isViolation = currentViolations.has(`${dayIdx}-late-${name}`);
-            if (isViolation) td.classList.add("violation-cell");
-            if (highlightedStaff === name) td.classList.add("highlight-staff");
-
+            const isHighlighted = highlightedStaff === name;
             let html = `<span>${name}</span>`;
-            if (highlightedStaff === name) {
-              html += `<span class="rank-tag bg-slate-900 text-white">晚${i + 1}</span>`;
+            if (isHighlighted) {
+              const badgeBg = i === 0 ? "bg-indigo-600 text-white" : "bg-slate-700 text-white";
+              html += `<span class="rank-tag ${badgeBg}">晚${i + 1}</span>`;
             }
             if (isViolation) {
               html += `<span class="violation-badge">連莊</span>`;
+              td.classList.add("violation-cell");
             }
             td.innerHTML = html;
-            td.title = `晚班 ${i + 1} 班：${name}（點擊與同班下一位互換順序）`;
-            td.addEventListener("click", () => swapShiftOrder(dayIdx, "late", i));
-          } else {
-            td.className = "bg-white";
+            if (isHighlighted && !isViolation) td.classList.add("highlight-staff");
+            if (day.late.length >= 2) {
+              td.classList.add("shift-cell-interactive");
+              td.title = "點擊與同班夥伴互換 1 / 2 / 3 班順序";
+              td.addEventListener("click", () => swapShiftOrder(dayIdx, "late", i));
+            }
           }
           tr.appendChild(td);
         }
 
-        // 休假 3 欄
+        // 休假 3 欄（特休徽章 + 點擊快速切換特休）
         for (let i = 0; i < 3; i++) {
           const td = document.createElement("td");
           const offItem = day.off[i];
           td.className = "bg-off-cell";
           if (offItem) {
-            td.textContent = offItem.name;
-            td.title = `${offItem.name}：${offItem.code}`;
+            td.classList.add("off-cell-interactive");
+            const annualKey = `${day.date}-${offItem.name}`;
+            const annualTag = annualLeaveMarks[annualKey];
+            let html = `<span>${offItem.name}</span>`;
+            if (annualTag) {
+              html += `<span class="annual-leave-badge">${annualTag}</span>`;
+            }
+            td.innerHTML = html;
+            td.title = `${offItem.name}（原假別：${offItem.code}${annualTag ? "・已標示" + annualTag : ""}）— 點擊快速切換特休`;
             if (highlightedStaff === offItem.name) td.classList.add("highlight-staff-off");
+            td.addEventListener("click", () => toggleAnnualLeaveQuick(day.date, offItem.name));
           }
           tr.appendChild(td);
         }
 
-        // 備班 2 欄
-        for (let i = 0; i < 2; i++) {
-          const td = document.createElement("td");
-          td.className = "bg-white p-0";
-          const input = document.createElement("input");
-          input.type = "text";
-          input.className = "backup-input";
-          input.value = day.backup[i] || "";
-          input.addEventListener("input", (e) => {
-            generatedRoster[dayIdx].backup[i] = e.target.value;
-          });
-          td.appendChild(input);
-          tr.appendChild(td);
+        // 備班 2 欄（僅國定假日正日或自訂特殊假日顯示節日彩蛋橫幅）
+        if (holidayPreset) {
+          const tdBanner = document.createElement("td");
+          tdBanner.colSpan = 2;
+          tdBanner.className = "holiday-banner-cell";
+          tdBanner.style.backgroundColor = holidayPreset.bg;
+          tdBanner.style.color = holidayPreset.text;
+          const displayLabel = holidayInfo.label || holidayPreset.defaultLabel;
+          tdBanner.innerHTML = `<span>${holidayIcon} ${displayLabel}</span>`;
+          tdBanner.title = "點擊可編輯或關閉此日節日彩蛋";
+          tdBanner.addEventListener("click", () => openAdminModal("holidays", day.date));
+          tr.appendChild(tdBanner);
+        } else {
+          for (let i = 0; i < 2; i++) {
+            const td = document.createElement("td");
+            td.className = "bg-white p-0";
+            const input = document.createElement("input");
+            input.type = "text";
+            input.className = "backup-input";
+            input.value = day.backup[i] || "";
+            input.addEventListener("input", (e) => {
+              generatedRoster[dayIdx].backup[i] = e.target.value;
+            });
+            td.appendChild(input);
+            tr.appendChild(td);
+          }
         }
 
         tbody.appendChild(tr);
       });
     }
 
-    // 點擊早/晚班任一姓名，與同班下一位互換順序並即時更新統計與連莊檢查
+    function toggleAnnualLeaveQuick(dateStr, name) {
+      const key = `${dateStr}-${name}`;
+      if (annualLeaveMarks[key]) {
+        delete annualLeaveMarks[key];
+        showToast(`已取消 ${dateStr} 號「${name}」的特休標記`, "info");
+      } else {
+        annualLeaveMarks[key] = "特休";
+        showToast(`已將 ${dateStr} 號「${name}」標示為【特休】`, "success");
+      }
+      saveStorageJSON(STORAGE_KEY_ANNUAL, annualLeaveMarks);
+      recomputeAndRenderAll();
+    }
+
+    function renderContactTable() {
+      const tbody = document.getElementById("contact-tbody");
+      if (!tbody) return;
+
+      const list = staffDirectory;
+      let html = `
+        <tr>
+          <td colspan="2" class="bg-slate-100 font-bold text-xs">來店接序</td>
+          <td class="bg-black text-white font-bold">1</td>
+          <td class="bg-black text-white font-bold">2</td>
+          <td class="bg-black text-white font-bold">3</td>
+          <td colspan="8" class="text-left px-3 text-xs text-rose-600 font-bold" contenteditable="true" title="點擊可編輯備註">
+            ※ 排序公平輪流，請同仁依 1 → 2 → 3 順序接序服務（金色「特休」為特休假標示）
+          </td>
+        </tr>
+      `;
+
+      const perRow = 4;
+      const totalRows = Math.max(2, Math.ceil(list.length / perRow));
+      for (let r = 0; r < totalRows; r++) {
+        html += `<tr>`;
+        if (r === 0) {
+          html += `<td colspan="2" class="bg-off-cell font-bold text-xs">休 假</td>`;
+        } else {
+          html += `<td colspan="2" class="bg-white"></td>`;
+        }
+
+        let usedCols = 2;
+        for (let i = 0; i < perRow; i++) {
+          const item = list[r * perRow + i];
+          if (item) {
+            html += `<td class="font-bold bg-slate-50 text-xs">${item.name}</td>`;
+            html += `<td class="text-xs font-mono">${item.phone || ""}</td>`;
+            usedCols += 2;
+          }
+        }
+        if (usedCols < 13) {
+          const hint = r === 0 ? "（可至後台管理修改人員與電話）" : "";
+          html += `<td colspan="${13 - usedCols}" class="bg-white text-[11px] text-slate-400">${hint}</td>`;
+        }
+        html += `</tr>`;
+      }
+
+      tbody.innerHTML = html;
+    }
+
     function swapShiftOrder(dayIdx, shiftType, slotIdx) {
       const arr = generatedRoster[dayIdx][shiftType];
       if (arr.length < 2) return;
@@ -1071,6 +1467,7 @@
     // =========================================================================
     function renderHighlightPills() {
       const container = document.getElementById("highlight-pills");
+      if (!container) return;
       container.innerHTML = "";
 
       const activeEmployees = parsedSchedule.employees.filter(e => e.included);
@@ -1093,7 +1490,7 @@
     }
 
     // =========================================================================
-    // 8. 公平性統計與同班別連莊違規掃描
+    // 8. 公平性統計儀表板與同班別連莊違規掃描
     // =========================================================================
     function computeViolationsAndStats() {
       const tbody = document.getElementById("stats-tbody");
@@ -1107,14 +1504,12 @@
       activeEmployees.forEach(emp => {
         stats[emp.name] = {
           name: emp.name,
-          earlyTotal: 0,
           early1: 0,
-          early23: 0,
-          lateTotal: 0,
           late1: 0,
-          late23: 0,
           total1: 0,
+          workDays: 0,
           offDays: 0,
+          annualDays: 0,
           lastMorningRank: null,
           lastEveningRank: null,
           violations: []
@@ -1122,12 +1517,11 @@
       });
 
       generatedRoster.forEach((day, dayIdx) => {
-        // 掃描早班
         day.early.forEach((name, idx) => {
           const s = stats[name];
           if (!s) return;
           const rank = idx + 1;
-          s.earlyTotal++;
+          s.workDays++;
           if (rank === 1) {
             s.early1++;
             s.total1++;
@@ -1135,18 +1529,15 @@
               s.violations.push(`${day.date}日(早)`);
               currentViolations.add(`${dayIdx}-early-${name}`);
             }
-          } else {
-            s.early23++;
           }
           s.lastMorningRank = rank;
         });
 
-        // 掃描晚班
         day.late.forEach((name, idx) => {
           const s = stats[name];
           if (!s) return;
           const rank = idx + 1;
-          s.lateTotal++;
+          s.workDays++;
           if (rank === 1) {
             s.late1++;
             s.total1++;
@@ -1154,16 +1545,17 @@
               s.violations.push(`${day.date}日(晚)`);
               currentViolations.add(`${dayIdx}-late-${name}`);
             }
-          } else {
-            s.late23++;
           }
           s.lastEveningRank = rank;
         });
 
-        // 統計休假
         day.off.forEach(item => {
           const s = stats[item.name];
-          if (s) s.offDays++;
+          if (!s) return;
+          s.offDays++;
+          if (annualLeaveMarks[`${day.date}-${item.name}`]) {
+            s.annualDays++;
+          }
         });
       });
 
@@ -1190,14 +1582,12 @@
 
         tr.innerHTML = `
           <td class="py-2.5 px-3 text-left font-bold text-slate-800">${s.name}</td>
-          <td class="py-2.5 px-2 text-slate-600">${s.earlyTotal}</td>
           <td class="py-2.5 px-2 bg-amber-50/50 font-bold text-amber-900">${s.early1}</td>
-          <td class="py-2.5 px-2 text-slate-600">${s.early23}</td>
-          <td class="py-2.5 px-2 text-slate-600">${s.lateTotal}</td>
           <td class="py-2.5 px-2 bg-amber-50/50 font-bold text-amber-900">${s.late1}</td>
-          <td class="py-2.5 px-2 text-slate-600">${s.late23}</td>
           <td class="py-2.5 px-2 bg-amber-100/70 font-black text-amber-950">${s.total1}</td>
+          <td class="py-2.5 px-2 text-slate-700 font-medium">${s.workDays}</td>
           <td class="py-2.5 px-2 text-sky-700 font-medium">${s.offDays}</td>
+          <td class="py-2.5 px-2 text-amber-700 font-bold">${s.annualDays}</td>
           <td class="py-2.5 px-3">${violationHtml}</td>
         `;
         tbody.appendChild(tr);
@@ -1223,7 +1613,7 @@
     }
 
     // =========================================================================
-    // 9. 匯出功能：複製到 Excel（保留表格結構與底色） / 下載 .xlsx / 列印
+    // 9. 匯出功能：複製到 Excel / 下載 .xlsx / 列印
     // =========================================================================
     function buildExportAoA() {
       const title = document.getElementById("roster-title-input").value.trim() || "值班表";
@@ -1234,6 +1624,17 @@
       ];
 
       generatedRoster.forEach(day => {
+        const holidayInfo = getHolidayForDate(selectedYear, selectedMonth, day.date);
+        const holidayPreset = holidayInfo ? (HOLIDAY_PRESETS[holidayInfo.presetKey] || HOLIDAY_PRESETS.custom) : null;
+        const holidayIcon = holidayInfo ? (holidayInfo.icon || holidayPreset.icon) : "";
+        const holidayText = holidayPreset ? `${holidayIcon} ${holidayInfo.label || holidayPreset.defaultLabel}` : "";
+
+        const formatOff = (item) => {
+          if (!item) return "";
+          const tag = annualLeaveMarks[`${day.date}-${item.name}`];
+          return tag ? `${item.name}(${tag})` : item.name;
+        };
+
         aoa.push([
           day.date,
           day.weekday,
@@ -1243,11 +1644,11 @@
           day.late[0] || "",
           day.late[1] || "",
           day.late[2] || "",
-          day.off[0] ? day.off[0].name : "",
-          day.off[1] ? day.off[1].name : "",
-          day.off[2] ? day.off[2].name : "",
-          day.backup[0] || "",
-          day.backup[1] || ""
+          formatOff(day.off[0]),
+          formatOff(day.off[1]),
+          formatOff(day.off[2]),
+          holidayText || day.backup[0] || "",
+          holidayText ? "" : (day.backup[1] || "")
         ]);
       });
 
@@ -1272,7 +1673,7 @@
           <th rowspan="2" style="background:#fff;border:1px solid #333;">星期</th>
           <th colspan="3" style="background:#fff;border:1px solid #333;">早班</th>
           <th colspan="3" style="background:#000;color:#fff;border:1px solid #333;">晚班</th>
-          <th colspan="3" style="background:#3895a8;color:#fff;border:1px solid #333;">休假</th>
+          <th colspan="3" style="background:#4BA3B8;color:#fff;border:1px solid #333;">休假</th>
           <th colspan="2" style="background:#fff;border:1px solid #333;">備班</th>
         </tr>
         <tr>
@@ -1282,30 +1683,45 @@
           <th style="background:#1e293b;color:#fff;border:1px solid #333;">1班</th>
           <th style="background:#1e293b;color:#fff;border:1px solid #333;">2班</th>
           <th style="background:#1e293b;color:#fff;border:1px solid #333;">3班</th>
-          <th style="background:#3895a8;color:#fff;border:1px solid #333;">休1</th>
-          <th style="background:#3895a8;color:#fff;border:1px solid #333;">休2</th>
-          <th style="background:#3895a8;color:#fff;border:1px solid #333;">休3</th>
+          <th style="background:#4BA3B8;color:#fff;border:1px solid #333;">休1</th>
+          <th style="background:#4BA3B8;color:#fff;border:1px solid #333;">休2</th>
+          <th style="background:#4BA3B8;color:#fff;border:1px solid #333;">休3</th>
           <th style="background:#f8fafc;border:1px solid #333;">備1</th>
           <th style="background:#f8fafc;border:1px solid #333;">備2</th>
         </tr>
       `;
 
       generatedRoster.forEach(day => {
-        const wkBg = day.weekday === "六" ? "#a7f3d0" : day.weekday === "日" ? "#bef264" : "#ffffff";
+        const holidayInfo = getHolidayForDate(selectedYear, selectedMonth, day.date);
+        const holidayPreset = holidayInfo ? (HOLIDAY_PRESETS[holidayInfo.presetKey] || HOLIDAY_PRESETS.custom) : null;
+        const holidayIcon = holidayInfo ? (holidayInfo.icon || holidayPreset.icon) : "";
+        const dateBg = holidayPreset ? holidayPreset.dateBg : "#ffffff";
+        const dateColor = holidayPreset ? holidayPreset.dateText : "#000000";
+        const wkBg = holidayPreset ? holidayPreset.dateBg : (day.weekday === "六" ? "#a7f3d0" : day.weekday === "日" ? "#bef264" : "#ffffff");
+
+        const formatOffHtml = (item) => {
+          if (!item) return "";
+          const tag = annualLeaveMarks[`${day.date}-${item.name}`];
+          return tag ? `${item.name}(${tag})` : item.name;
+        };
+
+        const backupColsHtml = holidayPreset
+          ? `<td colspan="2" style="text-align:center;background:${holidayPreset.bg};color:${holidayPreset.text};font-weight:bold;border:1px solid #333;">${holidayIcon} ${holidayInfo.label || holidayPreset.defaultLabel}</td>`
+          : `<td style="text-align:center;border:1px solid #333;">${day.backup[0] || ""}</td><td style="text-align:center;border:1px solid #333;">${day.backup[1] || ""}</td>`;
+
         rowsHtml += `<tr>
-          <td style="text-align:center;border:1px solid #333;">${day.date}</td>
-          <td style="text-align:center;background:${wkBg};border:1px solid #333;">${day.weekday}</td>
+          <td style="text-align:center;background:${dateBg};color:${dateColor};font-weight:${holidayPreset ? "bold" : "normal"};border:1px solid #333;">${day.date}${holidayPreset ? " " + holidayIcon : ""}</td>
+          <td style="text-align:center;background:${wkBg};color:${dateColor};border:1px solid #333;">${day.weekday}</td>
           <td style="text-align:center;border:1px solid #333;">${day.early[0] || ""}</td>
           <td style="text-align:center;border:1px solid #333;">${day.early[1] || ""}</td>
           <td style="text-align:center;border:1px solid #333;">${day.early[2] || ""}</td>
           <td style="text-align:center;border:1px solid #333;">${day.late[0] || ""}</td>
           <td style="text-align:center;border:1px solid #333;">${day.late[1] || ""}</td>
           <td style="text-align:center;border:1px solid #333;">${day.late[2] || ""}</td>
-          <td style="text-align:center;background:#3895a8;color:#fff;border:1px solid #333;">${day.off[0] ? day.off[0].name : ""}</td>
-          <td style="text-align:center;background:#3895a8;color:#fff;border:1px solid #333;">${day.off[1] ? day.off[1].name : ""}</td>
-          <td style="text-align:center;background:#3895a8;color:#fff;border:1px solid #333;">${day.off[2] ? day.off[2].name : ""}</td>
-          <td style="text-align:center;border:1px solid #333;">${day.backup[0] || ""}</td>
-          <td style="text-align:center;border:1px solid #333;">${day.backup[1] || ""}</td>
+          <td style="text-align:center;background:#4BA3B8;color:#fff;border:1px solid #333;">${formatOffHtml(day.off[0])}</td>
+          <td style="text-align:center;background:#4BA3B8;color:#fff;border:1px solid #333;">${formatOffHtml(day.off[1])}</td>
+          <td style="text-align:center;background:#4BA3B8;color:#fff;border:1px solid #333;">${formatOffHtml(day.off[2])}</td>
+          ${backupColsHtml}
         </tr>`;
       });
 
@@ -1351,8 +1767,8 @@
           { wch: 6 }, { wch: 6 },
           { wch: 10 }, { wch: 10 }, { wch: 10 },
           { wch: 10 }, { wch: 10 }, { wch: 10 },
-          { wch: 10 }, { wch: 10 }, { wch: 10 },
-          { wch: 10 }, { wch: 10 }
+          { wch: 12 }, { wch: 12 }, { wch: 12 },
+          { wch: 14 }, { wch: 10 }
         ];
 
         const wb = XLSX.utils.book_new();
@@ -1367,11 +1783,383 @@
     }
 
     // =========================================================================
-    // 10. 事件綁定與初始化
+    // 10. 後台管理系統（人員與電話 / 國定與特殊假日 / 特休管理）
     // =========================================================================
+    function openAdminModal(defaultTab = "holidays", preselectDate = null) {
+      document.getElementById("admin-modal").classList.remove("hidden");
+      document.getElementById("admin-holiday-ym-label").textContent = `${selectedYear} 年 ${selectedMonth} 月`;
+      populateAdminDropdowns(preselectDate);
+      switchAdminTab(defaultTab);
+      renderAdminHolidayList();
+      renderAdminAnnualList();
+      renderAdminStaffList();
+    }
+
+    function closeAdminModal() {
+      document.getElementById("admin-modal").classList.add("hidden");
+    }
+
+    function switchAdminTab(tabName) {
+      ["staff", "holidays", "annual"].forEach(t => {
+        document.getElementById(`admin-tab-${t}`).classList.toggle("hidden", t !== tabName);
+      });
+      document.querySelectorAll(".admin-tab-btn").forEach(btn => {
+        const isActive = btn.dataset.adminTab === tabName;
+        btn.className = isActive
+          ? "admin-tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-rose-600 text-rose-700 bg-white whitespace-nowrap"
+          : "admin-tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap";
+      });
+    }
+
+    function populateAdminDropdowns(preselectDate = null) {
+      const dates = parsedSchedule.dates.length > 0
+        ? parsedSchedule.dates
+        : Array.from({ length: 31 }, (_, i) => String(i + 1));
+
+      ["admin-holiday-date", "admin-annual-date"].forEach(id => {
+        const sel = document.getElementById(id);
+        const prev = preselectDate || sel.value;
+        sel.innerHTML = dates.map((d, idx) => {
+          const wk = parsedSchedule.weekdays[idx] ? ` (星期${parsedSchedule.weekdays[idx]})` : "";
+          return `<option value="${d}">${d} 日${wk}</option>`;
+        }).join("");
+        if (prev && dates.includes(String(prev))) sel.value = String(prev);
+      });
+
+      const presetSel = document.getElementById("admin-holiday-preset");
+      presetSel.innerHTML = Object.entries(HOLIDAY_PRESETS).map(([key, p]) =>
+        `<option value="${key}">${p.icon} ${p.name}</option>`
+      ).join("");
+
+      const targetDate = document.getElementById("admin-holiday-date").value;
+      const curHol = getHolidayForDate(selectedYear, selectedMonth, targetDate);
+      if (curHol) {
+        presetSel.value = curHol.presetKey || "custom";
+        document.getElementById("admin-holiday-label").value = curHol.label || "";
+      } else {
+        document.getElementById("admin-holiday-label").value = "";
+      }
+
+      const staffSel = document.getElementById("admin-annual-staff");
+      const activeNames = parsedSchedule.employees.filter(e => e.included).map(e => e.name);
+      const fallbackNames = staffDirectory.filter(s => !s.isManager).map(s => s.name);
+      const names = activeNames.length > 0 ? activeNames : fallbackNames;
+      staffSel.innerHTML = names.map(n => `<option value="${n}">${n}</option>`).join("");
+    }
+
+    function renderAdminHolidayList() {
+      const container = document.getElementById("admin-holiday-list");
+      const dates = parsedSchedule.dates.length > 0
+        ? parsedSchedule.dates
+        : Array.from({ length: 31 }, (_, i) => String(i + 1));
+
+      const activeList = [];
+      dates.forEach(d => {
+        const h = getHolidayForDate(selectedYear, selectedMonth, d);
+        if (h) activeList.push({ dateStr: d, info: h });
+      });
+
+      if (activeList.length === 0) {
+        container.innerHTML = `<div class="text-xs text-slate-400 text-center py-4 bg-slate-50 rounded-xl border border-dashed border-slate-200">${selectedYear} 年 ${selectedMonth} 月目前無標示國定或特殊假日</div>`;
+        return;
+      }
+
+      container.innerHTML = "";
+      activeList.forEach(({ dateStr, info }) => {
+        const preset = HOLIDAY_PRESETS[info.presetKey] || HOLIDAY_PRESETS.custom;
+        const icon = info.icon || preset.icon;
+        const sourceTag = info.isCustom
+          ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 font-bold">自訂</span>`
+          : `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold">官方正日</span>`;
+
+        const row = document.createElement("div");
+        row.className = "flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 bg-white";
+        row.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-lg text-xs font-bold" style="background:${preset.dateBg};color:${preset.dateText};">${selectedMonth}/${dateStr}</span>
+            <span class="px-3 py-1 rounded-lg text-xs font-bold" style="background:${preset.bg};color:${preset.text};">${icon} ${info.label || preset.defaultLabel}</span>
+            ${sourceTag}
+          </div>
+          <button type="button" class="text-xs px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold">關閉/移除</button>
+        `;
+        row.querySelector("button").addEventListener("click", () => {
+          const ymdKey = `${selectedYear}-${selectedMonth}-${parseInt(dateStr, 10)}`;
+          if (getOfficialHoliday(selectedYear, selectedMonth, dateStr)) {
+            customHolidays[ymdKey] = { disabled: true };
+          } else {
+            delete customHolidays[ymdKey];
+          }
+          saveStorageJSON(STORAGE_KEY_CUSTOM_HOLIDAYS, customHolidays);
+          renderAdminHolidayList();
+          renderRosterTable();
+          showToast(`已關閉 ${selectedMonth}/${dateStr} 的假日標示`, "info");
+        });
+        container.appendChild(row);
+      });
+    }
+
+    function renderAdminAnnualList() {
+      const container = document.getElementById("admin-annual-list");
+      const entries = Object.entries(annualLeaveMarks).sort((a, b) => parseInt(a[0].split("-")[0], 10) - parseInt(b[0].split("-")[0], 10));
+
+      if (entries.length === 0) {
+        container.innerHTML = `<div class="text-xs text-slate-400 text-center py-4 bg-slate-50 rounded-xl border border-dashed border-slate-200">目前尚無特休標示紀錄</div>`;
+        return;
+      }
+
+      container.innerHTML = "";
+      entries.forEach(([key, tag]) => {
+        const [dateStr, ...nameParts] = key.split("-");
+        const name = nameParts.join("-");
+        const row = document.createElement("div");
+        row.className = "flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 bg-white";
+        row.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-bold">${dateStr} 日</span>
+            <span class="font-bold text-sm text-slate-800">${name}</span>
+            <span class="annual-leave-badge">${tag}</span>
+          </div>
+          <button type="button" class="text-xs px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold">移除</button>
+        `;
+        row.querySelector("button").addEventListener("click", () => {
+          delete annualLeaveMarks[key];
+          saveStorageJSON(STORAGE_KEY_ANNUAL, annualLeaveMarks);
+          renderAdminAnnualList();
+          recomputeAndRenderAll();
+          showToast(`已移除 ${dateStr} 號「${name}」的特休標記`, "info");
+        });
+        container.appendChild(row);
+      });
+    }
+
+    function renderAdminStaffList() {
+      const container = document.getElementById("admin-staff-list");
+      container.innerHTML = "";
+
+      staffDirectory.forEach((person, idx) => {
+        const row = document.createElement("div");
+        row.className = "grid grid-cols-1 sm:grid-cols-12 gap-2 items-center p-2.5 rounded-xl border border-slate-200 bg-slate-50/70";
+        row.innerHTML = `
+          <input type="text" value="${person.id || ""}" placeholder="代號" class="sm:col-span-2 rounded-lg border border-slate-300 px-2 py-1.5 text-xs bg-white staff-edit-id" />
+          <input type="text" value="${person.name}" placeholder="姓名" class="sm:col-span-3 rounded-lg border border-slate-300 px-2 py-1.5 text-xs font-bold bg-white staff-edit-name" />
+          <input type="text" value="${person.phone || ""}" placeholder="聯絡電話" class="sm:col-span-4 rounded-lg border border-slate-300 px-2 py-1.5 text-xs font-mono bg-white staff-edit-phone" />
+          <div class="sm:col-span-3 flex items-center justify-end gap-1.5">
+            <button type="button" class="btn-save-staff px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">儲存</button>
+            <button type="button" class="btn-del-staff px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">刪除</button>
+          </div>
+        `;
+
+        row.querySelector(".btn-save-staff").addEventListener("click", () => {
+          const oldName = person.name;
+          const newId = row.querySelector(".staff-edit-id").value.trim();
+          const newName = row.querySelector(".staff-edit-name").value.trim();
+          const newPhone = row.querySelector(".staff-edit-phone").value.trim();
+
+          if (!newName) {
+            showToast("姓名不可為空！", "error");
+            return;
+          }
+
+          staffDirectory[idx].id = newId;
+          staffDirectory[idx].name = newName;
+          staffDirectory[idx].phone = newPhone;
+          saveStorageJSON(STORAGE_KEY_DIR, staffDirectory);
+
+          if (oldName !== newName) {
+            parsedSchedule.employees.forEach(emp => {
+              if (emp.name === oldName) emp.name = newName;
+            });
+            const rawInput = document.getElementById("raw-input");
+            if (rawInput.value.includes(oldName)) {
+              rawInput.value = rawInput.value.split(oldName).join(newName);
+              lastParsedRawText = rawInput.value.trim();
+            }
+            Object.keys(annualLeaveMarks).forEach(k => {
+              if (k.endsWith(`-${oldName}`)) {
+                const newKey = k.slice(0, -oldName.length) + newName;
+                annualLeaveMarks[newKey] = annualLeaveMarks[k];
+                delete annualLeaveMarks[k];
+              }
+            });
+            saveStorageJSON(STORAGE_KEY_ANNUAL, annualLeaveMarks);
+            renderStaffCheckboxes();
+            if (generatedRoster.length > 0) generateRoster();
+          } else {
+            renderContactTable();
+          }
+
+          populateAdminDropdowns();
+          showToast(`已更新「${newName}」的資料`, "success");
+        });
+
+        row.querySelector(".btn-del-staff").addEventListener("click", () => {
+          const removed = staffDirectory.splice(idx, 1)[0];
+          saveStorageJSON(STORAGE_KEY_DIR, staffDirectory);
+          parsedSchedule.employees = parsedSchedule.employees.filter(e => e.name !== removed.name);
+          renderStaffCheckboxes();
+          renderAdminStaffList();
+          if (generatedRoster.length > 0) generateRoster();
+          renderContactTable();
+          showToast(`已移除人員「${removed.name}」`, "info");
+        });
+
+        container.appendChild(row);
+      });
+    }
+
+    // 綁定後台按鈕事件
+    document.getElementById("btn-open-admin-top").addEventListener("click", () => openAdminModal("holidays"));
+    document.getElementById("btn-open-admin").addEventListener("click", () => openAdminModal("holidays"));
+    document.getElementById("btn-close-admin").addEventListener("click", closeAdminModal);
+    document.getElementById("btn-done-admin").addEventListener("click", closeAdminModal);
+    document.getElementById("admin-modal").addEventListener("click", (e) => {
+      if (e.target.id === "admin-modal") closeAdminModal();
+    });
+
+    document.querySelectorAll(".admin-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchAdminTab(btn.dataset.adminTab));
+    });
+
+    document.getElementById("admin-holiday-date").addEventListener("change", (e) => {
+      const d = e.target.value;
+      const curHol = getHolidayForDate(selectedYear, selectedMonth, d);
+      if (curHol) {
+        document.getElementById("admin-holiday-preset").value = curHol.presetKey || "custom";
+        document.getElementById("admin-holiday-label").value = curHol.label || "";
+      } else {
+        document.getElementById("admin-holiday-label").value = "";
+      }
+    });
+
+    document.getElementById("btn-save-holiday").addEventListener("click", () => {
+      const dateStr = document.getElementById("admin-holiday-date").value;
+      const presetKey = document.getElementById("admin-holiday-preset").value;
+      const customLabel = document.getElementById("admin-holiday-label").value.trim();
+      const preset = HOLIDAY_PRESETS[presetKey] || HOLIDAY_PRESETS.custom;
+      const ymdKey = `${selectedYear}-${selectedMonth}-${parseInt(dateStr, 10)}`;
+
+      customHolidays[ymdKey] = {
+        presetKey,
+        label: customLabel || preset.defaultLabel,
+        icon: preset.icon
+      };
+      saveStorageJSON(STORAGE_KEY_CUSTOM_HOLIDAYS, customHolidays);
+      renderAdminHolidayList();
+      renderRosterTable();
+      showToast(`已將 ${selectedMonth}/${dateStr} 標示為【${preset.icon} ${customHolidays[ymdKey].label}】`, "success");
+    });
+
+    document.getElementById("btn-reset-month-holidays").addEventListener("click", () => {
+      const prefix = `${selectedYear}-${selectedMonth}-`;
+      Object.keys(customHolidays).forEach(k => {
+        if (k.startsWith(prefix)) delete customHolidays[k];
+      });
+      saveStorageJSON(STORAGE_KEY_CUSTOM_HOLIDAYS, customHolidays);
+      renderAdminHolidayList();
+      renderRosterTable();
+      showToast(`已還原 ${selectedYear} 年 ${selectedMonth} 月官方預設國定假日`, "info");
+    });
+
+    document.getElementById("btn-add-annual").addEventListener("click", () => {
+      const dateStr = document.getElementById("admin-annual-date").value;
+      const name = document.getElementById("admin-annual-staff").value;
+      const tag = document.getElementById("admin-annual-tag").value.trim() || "特休";
+      if (!dateStr || !name) return;
+
+      annualLeaveMarks[`${dateStr}-${name}`] = tag;
+      saveStorageJSON(STORAGE_KEY_ANNUAL, annualLeaveMarks);
+
+      const emp = parsedSchedule.employees.find(e => e.name === name);
+      const dayIdx = parsedSchedule.dates.indexOf(dateStr);
+      if (emp && dayIdx !== -1) {
+        const curCode = (emp.shifts[dayIdx] || "").toUpperCase();
+        if (curCode === "A" || curCode === "C" || !curCode) {
+          emp.shifts[dayIdx] = tag;
+          generateRoster();
+        } else {
+          recomputeAndRenderAll();
+        }
+      } else {
+        recomputeAndRenderAll();
+      }
+
+      renderAdminAnnualList();
+      showToast(`已標示 ${dateStr} 號「${name}」為【${tag}】`, "success");
+    });
+
+    document.getElementById("btn-add-staff").addEventListener("click", () => {
+      const id = document.getElementById("admin-new-id").value.trim();
+      const name = document.getElementById("admin-new-name").value.trim();
+      const phone = document.getElementById("admin-new-phone").value.trim();
+      const isManager = document.getElementById("admin-new-is-manager").checked;
+
+      if (!name) {
+        showToast("請輸入新人員姓名！", "error");
+        return;
+      }
+      if (staffDirectory.some(s => s.name === name)) {
+        showToast(`通訊錄中已存在「${name}」！`, "error");
+        return;
+      }
+
+      staffDirectory.push({ id, name, phone, isManager });
+      saveStorageJSON(STORAGE_KEY_DIR, staffDirectory);
+
+      if (!isManager && parsedSchedule.dates.length > 0 && !parsedSchedule.employees.some(e => e.name === name)) {
+        const defaultShifts = new Array(parsedSchedule.dates.length).fill("休");
+        parsedSchedule.employees.push({
+          id,
+          name,
+          shifts: defaultShifts,
+          hasO: false,
+          included: true
+        });
+        renderStaffCheckboxes();
+        generateRoster();
+      } else {
+        renderContactTable();
+      }
+
+      document.getElementById("admin-new-id").value = "";
+      document.getElementById("admin-new-name").value = "";
+      document.getElementById("admin-new-phone").value = "";
+      document.getElementById("admin-new-is-manager").checked = false;
+
+      renderAdminStaffList();
+      populateAdminDropdowns();
+      showToast(`已新增人員「${name}」！`, "success");
+    });
+
+    document.getElementById("btn-reset-directory").addEventListener("click", () => {
+      staffDirectory = JSON.parse(JSON.stringify(DEFAULT_STAFF_DIRECTORY));
+      saveStorageJSON(STORAGE_KEY_DIR, staffDirectory);
+      renderAdminStaffList();
+      renderContactTable();
+      showToast("已還原預設人員通訊錄", "info");
+    });
+
+    // =========================================================================
+    // 11. 主畫面事件綁定與初始化
+    // =========================================================================
+    function handleYearMonthChange() {
+      selectedYear = parseInt(document.getElementById("select-year").value, 10);
+      selectedMonth = parseInt(document.getElementById("select-month").value, 10);
+      document.getElementById("roster-title-input").value = `${selectedYear} 年 ${selectedMonth} 月值班表`;
+      if (generatedRoster.length > 0) {
+        renderRosterTable();
+      }
+    }
+
+    document.getElementById("select-year").addEventListener("change", handleYearMonthChange);
+    document.getElementById("select-month").addEventListener("change", handleYearMonthChange);
+
     function loadSampleAndGenerate() {
+      selectedYear = 2027;
+      selectedMonth = 1;
+      document.getElementById("select-year").value = "2027";
+      document.getElementById("select-month").value = "1";
       document.getElementById("raw-input").value = JANUARY_SAMPLE_TSV;
-      document.getElementById("roster-title-input").value = "一月值班表";
+      document.getElementById("roster-title-input").value = "2027 年 1 月值班表";
       parsedSchedule = parseRawText(JANUARY_SAMPLE_TSV);
       lastParsedRawText = JANUARY_SAMPLE_TSV;
       highlightedStaff = null;
@@ -1389,7 +2177,6 @@
       if (generatedRoster.length > 0) generateRoster();
     });
 
-    // 貼上或修改文字時自動重新解析人員名單
     let parseDebounceTimer = null;
     document.getElementById("raw-input").addEventListener("input", (e) => {
       clearTimeout(parseDebounceTimer);
@@ -1408,12 +2195,11 @@
           renderStaffCheckboxes();
           renderIntegrityWarnings();
         } catch (err) {
-          // 編輯過程中先不彈錯，按下「一鍵產生值班表」時再顯示詳細錯誤原因
+          // 編輯中先不彈錯，按下「一鍵產生值班表」時顯示
         }
       }, 250);
     });
 
-    // 上傳 Excel / CSV 檔案解析
     document.getElementById("file-upload").addEventListener("change", (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -1468,13 +2254,10 @@
     document.getElementById("btn-export-xlsx").addEventListener("click", exportRosterToXlsx);
     document.getElementById("btn-print").addEventListener("click", () => window.print());
 
-    // 行動/平板裝置收合輸入面板
     document.getElementById("btn-toggle-panel").addEventListener("click", () => {
-      const body = document.getElementById("input-panel-body");
-      body.classList.toggle("hidden");
+      document.getElementById("input-panel-body").classList.toggle("hidden");
     });
 
-    // 網頁載入完成即自動載入一月範本並產生值班表
     window.addEventListener("DOMContentLoaded", () => {
       loadSampleAndGenerate();
     });
