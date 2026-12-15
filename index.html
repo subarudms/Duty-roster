@@ -547,43 +547,11 @@
 
           <!-- 值班主表 -->
           <table id="roster-table" class="roster-table">
-            <colgroup>
-              <col style="width: 5.5%;" /> <!-- 日期 -->
-              <col style="width: 5.5%;" /> <!-- 星期 -->
-              <col style="width: 8.5%;" /> <!-- 早1 -->
-              <col style="width: 8.5%;" /> <!-- 早2 -->
-              <col style="width: 8.5%;" /> <!-- 早3 -->
-              <col style="width: 8.5%;" /> <!-- 晚1 -->
-              <col style="width: 8.5%;" /> <!-- 晚2 -->
-              <col style="width: 8.5%;" /> <!-- 晚3 -->
-              <col style="width: 8.5%;" /> <!-- 休1 -->
-              <col style="width: 8.5%;" /> <!-- 休2 -->
-              <col style="width: 8.5%;" /> <!-- 休3 -->
-              <col style="width: 6.25%;" /> <!-- 備1 -->
-              <col style="width: 6.25%;" /> <!-- 備2 -->
+            <colgroup id="roster-colgroup">
+              <!-- 由 renderRosterTable() 依動態欄數產生 -->
             </colgroup>
-            <thead>
-              <tr>
-                <th rowspan="2" class="bg-white text-black font-bold">日期</th>
-                <th rowspan="2" class="bg-white text-black font-bold">星期</th>
-                <th colspan="3" class="bg-early-header">早班</th>
-                <th colspan="3" class="bg-late-header">晚班</th>
-                <th colspan="3" class="bg-off-header">休假</th>
-                <th colspan="2" class="bg-white text-black font-bold">備班 / 彩蛋</th>
-              </tr>
-              <tr class="text-[11px]">
-                <th class="bg-slate-100 text-slate-700 font-bold">1班</th>
-                <th class="bg-slate-100 text-slate-700 font-bold">2班</th>
-                <th class="bg-slate-100 text-slate-700 font-bold">3班</th>
-                <th class="bg-slate-800 text-white font-bold">1班</th>
-                <th class="bg-slate-800 text-white font-bold">2班</th>
-                <th class="bg-slate-800 text-white font-bold">3班</th>
-                <th class="bg-off-header text-[11px]">休1</th>
-                <th class="bg-off-header text-[11px]">休2</th>
-                <th class="bg-off-header text-[11px]">休3</th>
-                <th class="bg-slate-50 text-slate-600 font-bold">備1</th>
-                <th class="bg-slate-50 text-slate-600 font-bold">備2</th>
-              </tr>
+            <thead id="roster-thead">
+              <!-- 由 renderRosterTable() 依動態欄數產生 -->
             </thead>
             <tbody id="roster-tbody">
               <!-- 動態產生每日值班列 -->
@@ -600,31 +568,53 @@
       </div>
 
       <!-- 公平性統計儀表板 -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden no-print">
+      <div id="fairness-stats-card" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden no-print">
         <div class="bg-slate-50 px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
           <h2 class="font-bold text-slate-800 flex items-center gap-2">
             <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
             </svg>
-            公平性統計儀表板（點擊任一列可高亮核對該同仁整月輪替）
+            📊 公平性統計表（點擊任一列可高亮核對該同仁整月輪替）
           </h2>
           <span id="overall-fairness-badge" class="text-xs px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold">
             檢查中...
           </span>
         </div>
 
+        <!-- 頂部 4 張摘要 KPI 卡 -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 p-4 bg-slate-50/50 border-b border-slate-200">
+          <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-xs">
+            <div class="text-[11px] font-bold text-slate-500">排班總天數</div>
+            <div id="kpi-total-days" class="text-xl font-black text-slate-800 mt-0.5">0 天</div>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-xs">
+            <div class="text-[11px] font-bold text-slate-500">早班連莊數</div>
+            <div id="kpi-morning-violations" class="text-xl font-black text-emerald-600 mt-0.5">0 次</div>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-xs">
+            <div class="text-[11px] font-bold text-slate-500">晚班連莊數</div>
+            <div id="kpi-evening-violations" class="text-xl font-black text-emerald-600 mt-0.5">0 次</div>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-xs">
+            <div class="text-[11px] font-bold text-slate-500">總 1 班差距（最大-最小）</div>
+            <div id="kpi-first-spread" class="text-xl font-black text-indigo-600 mt-0.5">0 次</div>
+          </div>
+        </div>
+
         <div class="overflow-x-auto">
-          <table class="w-full text-sm text-center border-collapse">
+          <table class="w-full text-xs sm:text-sm text-center border-collapse min-w-[640px]">
             <thead>
-              <tr class="bg-slate-100 text-slate-700 text-xs uppercase border-b border-slate-200">
-                <th class="py-2.5 px-3 text-left">姓名</th>
-                <th class="py-2.5 px-2 bg-amber-50/60 text-amber-900">早班 1 班</th>
-                <th class="py-2.5 px-2 bg-amber-50/60 text-amber-900">晚班 1 班</th>
-                <th class="py-2.5 px-2 bg-amber-100/80 text-amber-950 font-bold">總計 1 班</th>
-                <th class="py-2.5 px-2">總上班天數</th>
+              <tr class="bg-slate-100 text-slate-700 text-xs border-b border-slate-200">
+                <th class="py-2.5 px-3 text-left font-bold">姓名</th>
+                <th class="py-2.5 px-2 bg-amber-50/70 text-amber-900 font-bold">早班總計</th>
+                <th class="py-2.5 px-2 bg-amber-50/70 text-amber-900">早1</th>
+                <th class="py-2.5 px-2 bg-amber-50/70 text-amber-900">早2 / 早3</th>
+                <th class="py-2.5 px-2 bg-indigo-50/70 text-indigo-900 font-bold">晚班總計</th>
+                <th class="py-2.5 px-2 bg-indigo-50/70 text-indigo-900">晚1</th>
+                <th class="py-2.5 px-2 bg-indigo-50/70 text-indigo-900">晚2 / 晚3</th>
+                <th class="py-2.5 px-3 bg-rose-50/70 text-rose-900 font-bold w-36">總 1 班次數</th>
                 <th class="py-2.5 px-2">休假天數</th>
-                <th class="py-2.5 px-2 text-amber-700">特休天數</th>
-                <th class="py-2.5 px-3">連莊檢查狀態</th>
+                <th class="py-2.5 px-3">連莊檢核狀態</th>
               </tr>
             </thead>
             <tbody id="stats-tbody" class="divide-y divide-slate-200">
@@ -834,17 +824,17 @@
       "80362\t劉江偉\tC\tA\t例\tC\tA\t休\tC\tA\t元旦\tC\tA\t例\tC\tA\t休\tC\tA\t例\tC\tA\t休\tC\tA\t例\tC\tA\t休\tC\tA\tC\t例"
     ].join("\n");
 
-    // 內建 2027 年 2 月過年排班範本（2/5 除夕 ～ 2/9 大年初四全員休假）
+    // 內建 2027 年 2 月過年排班範本（2/5 除夕 ～ 2/9 大年初四全員休假；2/14 示範 4 人休假自動擴充為 4 格）
     const FEBRUARY_CNY_SAMPLE_TSV = [
       "員工代號\t日期\t1\t2\t3\t4\t5\t6\t7\t8\t9\t10\t11\t12\t13\t14\t15\t16\t17\t18\t19\t20\t21\t22\t23\t24\t25\t26\t27\t28",
       "\t星期\t一\t二\t三\t四\t五\t六\t日\t一\t二\t三\t四\t五\t六\t日\t一\t二\t三\t四\t五\t六\t日\t一\t二\t三\t四\t五\t六\t日",
       "80278\t陳德珊\tO\tO\tO\tO\t除夕\t春節\t春節\t春節\t年假\tO\tO\tO\tO\t例\tO\tO\tO\t休\tO\tO\t例\tO\tO\tO\t休\tO\tO\t例",
-      "80210\t陳媺媐\tA\tC\t休\tA\t除夕\t春節\t春節\t春節\t年假\tA\tC\t休\tA\tC\t例\tA\tC\t休\tA\tC\t例\tA\tC\t休\tA\tC\t例\tA",
+      "80210\t陳媺媐\tA\tC\t休\tA\t除夕\t春節\t春節\t春節\t年假\tA\tC\t休\tA\tA\t例\tA\tC\t休\tA\tC\t例\tA\tC\t休\tA\tC\t例\tA",
       "80267\t蔡威德\tC\t休\tA\tC\t除夕\t春節\t春節\t春節\t年假\tC\t休\tA\tC\t例\tA\tC\t休\tA\tC\t例\tA\tC\t休\tA\tC\t例\tA\tC",
       "80344\t黃振瑞\t休\tA\tC\t例\t除夕\t春節\t春節\t春節\t年假\tA\tC\t例\tA\tC\t休\tA\tC\t例\tA\tC\t休\tA\tC\t例\tA\tC\t休\tA",
-      "40638\t洪瑞明\tA\tC\t例\tA\t除夕\t春節\t春節\t春節\t年假\t休\tA\tC\t例\tA\tC\t休\tA\tC\t例\tA\tC\t休\tA\tC\t例\tA\tC\t休",
-      "80385\t黃煒森\tC\t例\tA\tC\t除夕\t春節\t春節\t春節\t年假\tC\tA\t休\tC\tA\t例\tC\tA\t休\tC\tA\t例\tC\tA\t休\tC\tA\t例\tC",
-      "80362\t劉江偉\t例\tA\tC\t休\t除夕\t春節\t春節\t春節\t年假\t例\tC\tA\t休\tC\tA\t例\tC\tA\t休\tC\tA\t例\tC\tA\t休\tC\tA\t例"
+      "40638\t洪瑞明\tA\tC\t例\tA\t除夕\t春節\t春節\t春節\t年假\t休\tA\tC\t例\t特休\tC\t休\tA\tC\t例\tA\tC\t休\tA\tC\t例\tA\tC\t休",
+      "80385\t黃煒森\tC\t例\tA\tC\t除夕\t春節\t春節\t春節\t年假\tC\tA\t休\tC\t休\t例\tC\tA\t休\tC\tA\t例\tC\tA\t休\tC\tA\t例\tC",
+      "80362\t劉江偉\t例\tA\tC\t休\t除夕\t春節\t春節\t春節\t年假\t例\tC\tA\t休\t休\tA\t例\tC\tA\t休\tC\tA\t例\tC\tA\t休\tC\tA\t例"
     ].join("\n");
 
     // 1/1 初始排序偏好（早班洪瑞明1、黃振瑞2；晚班蔡威德1、劉江偉2）
@@ -1375,12 +1365,110 @@
       renderContactTable();
     }
 
+    // 動態計算早班、晚班、休假欄格數（全員休假不計入休假最大人數）
+    function computeDynamicCols() {
+      let maxMorning = 0;
+      let maxEvening = 0;
+      let maxNonAllOff = 0;
+
+      generatedRoster.forEach(day => {
+        const holidayInfo = getHolidayForDate(selectedYear, selectedMonth, day.date);
+        const isAllOff = (day.early.length === 0 && day.late.length === 0 && day.off.length > 0) || Boolean(holidayInfo && holidayInfo.allOff);
+
+        if (day.early.length > maxMorning) maxMorning = day.early.length;
+        if (day.late.length > maxEvening) maxEvening = day.late.length;
+        if (!isAllOff && day.off.length > maxNonAllOff) {
+          maxNonAllOff = day.off.length;
+        }
+      });
+
+      const morningCols = Math.max(3, maxMorning);
+      const eveningCols = Math.max(3, maxEvening);
+      const offCols = Math.max(3, maxNonAllOff);
+      const backupCols = 2;
+      const totalCols = 2 + morningCols + eveningCols + offCols + backupCols;
+
+      return { morningCols, eveningCols, offCols, backupCols, totalCols };
+    }
+
+    // 依總欄數動態分配底部聯絡電話表每列 3 組人員的 colspan
+    function getContactPairSpans(totalCols) {
+      const rem = Math.max(6, totalCols - 2);
+      const spans = [
+        { nameSpan: 1, phoneSpan: 2 },
+        { nameSpan: 2, phoneSpan: 2 },
+        { nameSpan: 2, phoneSpan: 2 }
+      ];
+      let currentSum = 11;
+      if (rem > currentSum) {
+        let extra = rem - currentSum;
+        let idx = 0;
+        while (extra > 0) {
+          spans[idx % 3].phoneSpan += 1;
+          extra--;
+          idx++;
+        }
+      }
+      return spans;
+    }
+
     // =========================================================================
-    // 6. 渲染展間值班表 + 國定假日正日彩蛋 + 特休徽章 + 互動微調
+    // 6. 渲染展間值班表 + 動態休假格數 + 國定假日正日彩蛋 + 特休徽章 + 互動微調
     // =========================================================================
     function renderRosterTable() {
       const titleInput = document.getElementById("roster-title-input").value.trim() || "值班表";
       document.getElementById("roster-title-display").textContent = titleInput;
+
+      const { morningCols, eveningCols, offCols, backupCols } = computeDynamicCols();
+
+      // 動態渲染 colgroup，確保欄位總寬度為 100%
+      const colgroup = document.getElementById("roster-colgroup");
+      const dateW = 5.0;
+      const weekW = 5.0;
+      const backupEachW = 6.0;
+      const shiftTotalCols = morningCols + eveningCols + offCols;
+      const eachShiftW = ((100 - dateW - weekW - backupEachW * backupCols) / shiftTotalCols).toFixed(3);
+
+      let colHtml = `<col style="width: ${dateW}%;" /><col style="width: ${weekW}%;" />`;
+      for (let i = 0; i < shiftTotalCols; i++) {
+        colHtml += `<col style="width: ${eachShiftW}%;" />`;
+      }
+      for (let i = 0; i < backupCols; i++) {
+        colHtml += `<col style="width: ${backupEachW}%;" />`;
+      }
+      colgroup.innerHTML = colHtml;
+
+      // 動態渲染表頭
+      const thead = document.getElementById("roster-thead");
+      let earlySub = "";
+      for (let i = 1; i <= morningCols; i++) {
+        earlySub += `<th class="bg-slate-100 text-slate-700 font-bold">${i}班</th>`;
+      }
+      let lateSub = "";
+      for (let i = 1; i <= eveningCols; i++) {
+        lateSub += `<th class="bg-slate-800 text-white font-bold">${i}班</th>`;
+      }
+      let offSub = "";
+      for (let i = 1; i <= offCols; i++) {
+        offSub += `<th class="bg-off-header text-[11px]">休${i}</th>`;
+      }
+      thead.innerHTML = `
+        <tr>
+          <th rowspan="2" class="bg-white text-black font-bold">日期</th>
+          <th rowspan="2" class="bg-white text-black font-bold">星期</th>
+          <th colspan="${morningCols}" class="bg-early-header">早班</th>
+          <th colspan="${eveningCols}" class="bg-late-header">晚班</th>
+          <th colspan="${offCols}" class="bg-off-header">休假</th>
+          <th colspan="${backupCols}" class="bg-white text-black font-bold">備班 / 彩蛋</th>
+        </tr>
+        <tr class="text-[11px]">
+          ${earlySub}
+          ${lateSub}
+          ${offSub}
+          <th class="bg-slate-50 text-slate-600 font-bold">備1</th>
+          <th class="bg-slate-50 text-slate-600 font-bold">備2</th>
+        </tr>
+      `;
 
       const tbody = document.getElementById("roster-tbody");
       tbody.innerHTML = "";
@@ -1425,17 +1513,17 @@
         }
         tr.appendChild(tdWeek);
 
-        // 早班 3 欄（若為除夕～初四且無人值班，合併顯示濃烈過年喜氣裝飾）
+        // 早班動態欄數（若為除夕～初四且無人值班，合併顯示濃烈過年喜氣裝飾）
         if (isCnyFestive && day.early.length === 0) {
           const tdFestiveEarly = document.createElement("td");
-          tdFestiveEarly.colSpan = 3;
+          tdFestiveEarly.colSpan = morningCols;
           tdFestiveEarly.className = "cny-festive-merged";
           tdFestiveEarly.textContent = holidayInfo.cnyEarly || "🏮 新春大吉・恭賀新禧 🧨";
           tdFestiveEarly.title = "點擊可編輯假日設定";
           tdFestiveEarly.addEventListener("click", () => openAdminModal("holidays", day.date));
           tr.appendChild(tdFestiveEarly);
         } else {
-          for (let i = 0; i < 3; i++) {
+          for (let i = 0; i < morningCols; i++) {
             const td = document.createElement("td");
             const name = day.early[i] || "";
             td.className = isCnyFestive ? "cny-festive-duty" : "bg-white";
@@ -1463,17 +1551,17 @@
           }
         }
 
-        // 晚班 3 欄（若為除夕～初四且無人值班，合併顯示濃烈過年喜氣裝飾）
+        // 晚班動態欄數（若為除夕～初四且無人值班，合併顯示濃烈過年喜氣裝飾）
         if (isCnyFestive && day.late.length === 0) {
           const tdFestiveLate = document.createElement("td");
-          tdFestiveLate.colSpan = 3;
+          tdFestiveLate.colSpan = eveningCols;
           tdFestiveLate.className = "cny-festive-merged";
           tdFestiveLate.textContent = holidayInfo.cnyLate || "🧧 財源廣進・業績長紅 ✨";
           tdFestiveLate.title = "點擊可編輯假日設定";
           tdFestiveLate.addEventListener("click", () => openAdminModal("holidays", day.date));
           tr.appendChild(tdFestiveLate);
         } else {
-          for (let i = 0; i < 3; i++) {
+          for (let i = 0; i < eveningCols; i++) {
             const td = document.createElement("td");
             const name = day.late[i] || "";
             td.className = isCnyFestive ? "cny-festive-duty" : "bg-white";
@@ -1501,10 +1589,10 @@
           }
         }
 
-        // 休假 3 欄（全員休假時合併 3 欄且不列出姓名；一般休假顯示姓名與特休徽章）
+        // 休假動態欄數（全員休假時合併整排 offCols 且不列出姓名；一般休假自動依 offCols 完整呈現所有人）
         if (isAllOff) {
           const tdAllOff = document.createElement("td");
-          tdAllOff.colSpan = 3;
+          tdAllOff.colSpan = offCols;
           tdAllOff.className = isCnyFestive ? "cny-all-off-cell" : "normal-all-off-cell";
           tdAllOff.innerHTML = isCnyFestive
             ? `<span class="cny-all-off-badge">🧧 全員休假</span>`
@@ -1512,7 +1600,7 @@
           tdAllOff.title = "全員休假（不逐一列出個人姓名）";
           tr.appendChild(tdAllOff);
         } else {
-          for (let i = 0; i < 3; i++) {
+          for (let i = 0; i < offCols; i++) {
             const td = document.createElement("td");
             const offItem = day.off[i];
             td.className = "bg-off-cell";
@@ -1536,7 +1624,7 @@
         // 備班 2 欄（僅國定假日正日或自訂特殊假日顯示節日彩蛋橫幅）
         if (holidayPreset) {
           const tdBanner = document.createElement("td");
-          tdBanner.colSpan = 2;
+          tdBanner.colSpan = backupCols;
           tdBanner.className = "holiday-banner-cell";
           tdBanner.style.backgroundColor = holidayPreset.bg;
           tdBanner.style.color = holidayPreset.text;
@@ -1546,7 +1634,7 @@
           tdBanner.addEventListener("click", () => openAdminModal("holidays", day.date));
           tr.appendChild(tdBanner);
         } else {
-          for (let i = 0; i < 2; i++) {
+          for (let i = 0; i < backupCols; i++) {
             const td = document.createElement("td");
             td.className = "bg-white p-0";
             const input = document.createElement("input");
@@ -1582,6 +1670,8 @@
       const tbody = document.getElementById("contact-tbody");
       if (!tbody) return;
 
+      const { totalCols } = computeDynamicCols();
+      const pairColSpans = getContactPairSpans(totalCols);
       const list = staffDirectory;
       const verse = getMonthlyVerse(selectedMonth);
 
@@ -1591,13 +1681,13 @@
           <td class="bg-black text-white font-bold">1</td>
           <td class="bg-black text-white font-bold">2</td>
           <td class="bg-black text-white font-bold">3</td>
-          <td colspan="8" class="text-center px-3 text-sm text-rose-600 font-extrabold tracking-wide bg-rose-50/40">
+          <td colspan="${totalCols - 5}" class="text-center px-3 text-sm text-rose-600 font-extrabold tracking-wide bg-rose-50/40">
             ${verse}
           </td>
         </tr>
       `;
 
-      // 每列 3 組人員（姓名 | 完整電話），自動依人數擴充列數且不顯示任何後台提示文字
+      // 每列 3 組人員（姓名 | 完整電話），自動依人數與動態總欄數對齊
       const perRow = 3;
       const totalRows = Math.max(1, Math.ceil(list.length / perRow));
       for (let r = 0; r < totalRows; r++) {
@@ -1607,13 +1697,6 @@
         } else {
           html += `<td colspan="2" class="bg-white"></td>`;
         }
-
-        // 配比：左欄 2 + 第1組(名1+電2) + 第2組(名2+電2) + 第3組(名2+電2) = 13 欄
-        const pairColSpans = [
-          { nameSpan: 1, phoneSpan: 2 },
-          { nameSpan: 2, phoneSpan: 2 },
-          { nameSpan: 2, phoneSpan: 2 }
-        ];
 
         for (let i = 0; i < perRow; i++) {
           const item = list[r * perRow + i];
@@ -1646,7 +1729,205 @@
     }
 
     // =========================================================================
-    // 7. 高亮同仁快捷按鈕列
+    // 7. 公平性統計表與同班別連莊即時檢核引擎
+    // =========================================================================
+    function computeViolationsAndStats() {
+      currentViolations = new Set();
+
+      const activeEmployees = parsedSchedule.employees.filter(e => e.included);
+      const statsMap = {};
+
+      activeEmployees.forEach(emp => {
+        statsMap[emp.name] = {
+          name: emp.name,
+          earlyTotal: 0,
+          early1: 0,
+          early2: 0,
+          early3: 0,
+          lateTotal: 0,
+          late1: 0,
+          late2: 0,
+          late3: 0,
+          totalFirst: 0,
+          offDays: 0,
+          annualDays: 0,
+          morningViolations: 0,
+          eveningViolations: 0,
+          lastMorningRank: null,
+          lastEveningRank: null
+        };
+      });
+
+      let totalMorningViolations = 0;
+      let totalEveningViolations = 0;
+
+      generatedRoster.forEach((day, dayIdx) => {
+        // 統計早班與檢查早班連莊
+        day.early.forEach((name, idx) => {
+          const st = statsMap[name];
+          if (!st) return;
+          const rank = idx + 1;
+          st.earlyTotal += 1;
+          if (rank === 1) {
+            st.early1 += 1;
+            st.totalFirst += 1;
+            if (st.lastMorningRank === 1 && day.early.length >= 2) {
+              st.morningViolations += 1;
+              totalMorningViolations += 1;
+              currentViolations.add(`${dayIdx}-early-${name}`);
+            }
+          } else if (rank === 2) {
+            st.early2 += 1;
+          } else {
+            st.early3 += 1;
+          }
+          st.lastMorningRank = rank;
+        });
+
+        // 統計晚班與檢查晚班連莊
+        day.late.forEach((name, idx) => {
+          const st = statsMap[name];
+          if (!st) return;
+          const rank = idx + 1;
+          st.lateTotal += 1;
+          if (rank === 1) {
+            st.late1 += 1;
+            st.totalFirst += 1;
+            if (st.lastEveningRank === 1 && day.late.length >= 2) {
+              st.eveningViolations += 1;
+              totalEveningViolations += 1;
+              currentViolations.add(`${dayIdx}-late-${name}`);
+            }
+          } else if (rank === 2) {
+            st.late2 += 1;
+          } else {
+            st.late3 += 1;
+          }
+          st.lastEveningRank = rank;
+        });
+
+        // 統計休假與特休天數
+        day.off.forEach(item => {
+          const st = statsMap[item.name];
+          if (!st) return;
+          st.offDays += 1;
+          if (annualLeaveMarks[`${day.date}-${item.name}`]) {
+            st.annualDays += 1;
+          }
+        });
+      });
+
+      const statsList = Object.values(statsMap);
+      const firstCounts = statsList.map(s => s.totalFirst);
+      const maxFirst = firstCounts.length > 0 ? Math.max(...firstCounts) : 0;
+      const minFirst = firstCounts.length > 0 ? Math.min(...firstCounts) : 0;
+      const spread = firstCounts.length > 0 ? (maxFirst - minFirst) : 0;
+      const totalViolations = totalMorningViolations + totalEveningViolations;
+
+      // 更新頂部 4 張摘要 KPI 卡
+      const kpiDays = document.getElementById("kpi-total-days");
+      const kpiMorn = document.getElementById("kpi-morning-violations");
+      const kpiEven = document.getElementById("kpi-evening-violations");
+      const kpiSpread = document.getElementById("kpi-first-spread");
+
+      if (kpiDays) kpiDays.textContent = `${generatedRoster.length} 天`;
+      if (kpiMorn) {
+        kpiMorn.textContent = `${totalMorningViolations} 次`;
+        kpiMorn.className = `text-xl font-black mt-0.5 ${totalMorningViolations === 0 ? "text-emerald-600" : "text-rose-600"}`;
+      }
+      if (kpiEven) {
+        kpiEven.textContent = `${totalEveningViolations} 次`;
+        kpiEven.className = `text-xl font-black mt-0.5 ${totalEveningViolations === 0 ? "text-emerald-600" : "text-rose-600"}`;
+      }
+      if (kpiSpread) {
+        kpiSpread.textContent = `${spread} 次`;
+        kpiSpread.className = `text-xl font-black mt-0.5 ${spread <= 1 ? "text-emerald-600" : spread === 2 ? "text-amber-600" : "text-rose-600"}`;
+      }
+
+      // 更新合規徽章（頂部與統計表標題列）
+      const topBadge = document.getElementById("top-compliance-badge");
+      const overallBadge = document.getElementById("overall-fairness-badge");
+      if (totalViolations === 0) {
+        if (topBadge) {
+          topBadge.className = "shrink-0 px-2.5 py-1 rounded-full font-bold bg-emerald-100 text-emerald-800";
+          topBadge.textContent = "✓ 全月零同班別連莊";
+        }
+        if (overallBadge) {
+          overallBadge.className = "text-xs px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold";
+          overallBadge.textContent = `✓ 零連莊・總1班差距 ${spread} 次`;
+        }
+      } else {
+        if (topBadge) {
+          topBadge.className = "shrink-0 px-2.5 py-1 rounded-full font-bold bg-rose-100 text-rose-800";
+          topBadge.textContent = `⚠ 偵測到 ${totalViolations} 處同班別連莊`;
+        }
+        if (overallBadge) {
+          overallBadge.className = "text-xs px-3 py-1 rounded-full bg-rose-100 text-rose-800 font-bold";
+          overallBadge.textContent = `⚠ 連莊 ${totalViolations} 次（請點擊互換微調）`;
+        }
+      }
+
+      // 渲染統計明細表格
+      const tbody = document.getElementById("stats-tbody");
+      if (!tbody) return;
+      tbody.innerHTML = "";
+
+      if (statsList.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" class="py-6 text-slate-400 text-center">尚無參與輪班的人員資料</td></tr>`;
+        return;
+      }
+
+      const barBase = Math.max(1, maxFirst);
+
+      statsList.forEach(st => {
+        const tr = document.createElement("tr");
+        const isHighlighted = highlightedStaff === st.name;
+        const empViolations = st.morningViolations + st.eveningViolations;
+        const pct = Math.round((st.totalFirst / barBase) * 100);
+
+        tr.className = `cursor-pointer transition ${
+          isHighlighted ? "bg-amber-100/80 font-bold" : "hover:bg-slate-50"
+        }`;
+        tr.title = `點擊高亮檢視「${st.name}」整月早/晚班輪替`;
+        tr.addEventListener("click", () => {
+          highlightedStaff = highlightedStaff === st.name ? null : st.name;
+          recomputeAndRenderAll();
+        });
+
+        const early23Text = st.early3 > 0 ? `${st.early2} / ${st.early3}` : `${st.early2}`;
+        const late23Text = st.late3 > 0 ? `${st.late2} / ${st.late3}` : `${st.late2}`;
+        const offText = st.annualDays > 0
+          ? `${st.offDays} 天 <span class="inline-block text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold ml-1">含特休 ${st.annualDays}</span>`
+          : `${st.offDays} 天`;
+        const statusHtml = empViolations === 0
+          ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">✓ 0 連莊</span>`
+          : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800">⚠ 連莊 ${empViolations} 次</span>`;
+
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 text-left font-bold text-slate-800 whitespace-nowrap">${st.name}</td>
+          <td class="py-2.5 px-2 bg-amber-50/30 font-semibold">${st.earlyTotal}</td>
+          <td class="py-2.5 px-2 bg-amber-50/30 font-bold text-amber-800">${st.early1}</td>
+          <td class="py-2.5 px-2 bg-amber-50/30 text-slate-600">${early23Text}</td>
+          <td class="py-2.5 px-2 bg-indigo-50/30 font-semibold">${st.lateTotal}</td>
+          <td class="py-2.5 px-2 bg-indigo-50/30 font-bold text-indigo-800">${st.late1}</td>
+          <td class="py-2.5 px-2 bg-indigo-50/30 text-slate-600">${late23Text}</td>
+          <td class="py-2.5 px-3 bg-rose-50/30">
+            <div class="flex items-center gap-2">
+              <span class="font-black text-rose-700 w-6 text-right">${st.totalFirst}</span>
+              <div class="flex-1 h-2 bg-rose-100 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-rose-500 to-amber-500 rounded-full transition-all duration-300" style="width: ${pct}%;"></div>
+              </div>
+            </div>
+          </td>
+          <td class="py-2.5 px-2 whitespace-nowrap text-slate-700">${offText}</td>
+          <td class="py-2.5 px-3 whitespace-nowrap">${statusHtml}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // =========================================================================
+    // 8. 渲染上方人員快速高亮篩選按鈕
     // =========================================================================
     function renderHighlightPills() {
       const container = document.getElementById("highlight-pills");
@@ -1655,14 +1936,12 @@
 
       const activeEmployees = parsedSchedule.employees.filter(e => e.included);
       activeEmployees.forEach(emp => {
+        const isSelected = highlightedStaff === emp.name;
         const btn = document.createElement("button");
         btn.type = "button";
-        const isActive = highlightedStaff === emp.name;
-        btn.className = `px-2.5 py-1 rounded-full text-xs font-semibold transition border ${
-          isActive
-            ? "bg-amber-400 text-black border-amber-500 shadow-xs"
-            : "bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200"
-        }`;
+        btn.className = isSelected
+          ? "px-2.5 py-1 rounded-full text-xs font-bold bg-amber-400 text-slate-900 shadow-xs ring-2 ring-amber-500 transition"
+          : "px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 hover:bg-amber-100 text-slate-700 transition";
         btn.textContent = emp.name;
         btn.addEventListener("click", () => {
           highlightedStaff = highlightedStaff === emp.name ? null : emp.name;
@@ -1670,141 +1949,44 @@
         });
         container.appendChild(btn);
       });
-    }
 
-    // =========================================================================
-    // 8. 公平性統計儀表板與同班別連莊違規掃描
-    // =========================================================================
-    function computeViolationsAndStats() {
-      const tbody = document.getElementById("stats-tbody");
-      const overallBadge = document.getElementById("overall-fairness-badge");
-      const topBadge = document.getElementById("top-compliance-badge");
-      tbody.innerHTML = "";
-      currentViolations = new Set();
-
-      const activeEmployees = parsedSchedule.employees.filter(e => e.included);
-      const stats = {};
-      activeEmployees.forEach(emp => {
-        stats[emp.name] = {
-          name: emp.name,
-          early1: 0,
-          late1: 0,
-          total1: 0,
-          workDays: 0,
-          offDays: 0,
-          annualDays: 0,
-          lastMorningRank: null,
-          lastEveningRank: null,
-          violations: []
-        };
-      });
-
-      generatedRoster.forEach((day, dayIdx) => {
-        day.early.forEach((name, idx) => {
-          const s = stats[name];
-          if (!s) return;
-          const rank = idx + 1;
-          s.workDays++;
-          if (rank === 1) {
-            s.early1++;
-            s.total1++;
-            if (day.early.length >= 2 && s.lastMorningRank === 1) {
-              s.violations.push(`${day.date}日(早)`);
-              currentViolations.add(`${dayIdx}-early-${name}`);
-            }
-          }
-          s.lastMorningRank = rank;
-        });
-
-        day.late.forEach((name, idx) => {
-          const s = stats[name];
-          if (!s) return;
-          const rank = idx + 1;
-          s.workDays++;
-          if (rank === 1) {
-            s.late1++;
-            s.total1++;
-            if (day.late.length >= 2 && s.lastEveningRank === 1) {
-              s.violations.push(`${day.date}日(晚)`);
-              currentViolations.add(`${dayIdx}-late-${name}`);
-            }
-          }
-          s.lastEveningRank = rank;
-        });
-
-        day.off.forEach(item => {
-          const s = stats[item.name];
-          if (!s) return;
-          s.offDays++;
-          if (annualLeaveMarks[`${day.date}-${item.name}`]) {
-            s.annualDays++;
-          }
-        });
-      });
-
-      let totalViolations = 0;
-      const rank1Counts = [];
-
-      Object.values(stats).forEach(s => {
-        rank1Counts.push(s.total1);
-        totalViolations += s.violations.length;
-
-        const tr = document.createElement("tr");
-        tr.className = `cursor-pointer hover:bg-slate-50 transition ${
-          highlightedStaff === s.name ? "bg-amber-50/80" : ""
-        }`;
-        tr.addEventListener("click", () => {
-          highlightedStaff = highlightedStaff === s.name ? null : s.name;
+      if (highlightedStaff) {
+        const clearBtn = document.createElement("button");
+        clearBtn.type = "button";
+        clearBtn.className = "px-2 py-1 rounded-full text-xs font-bold bg-slate-200 hover:bg-slate-300 text-slate-700 transition";
+        clearBtn.textContent = "✕ 取消高亮";
+        clearBtn.addEventListener("click", () => {
+          highlightedStaff = null;
           recomputeAndRenderAll();
         });
-
-        const violationHtml =
-          s.violations.length === 0
-            ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">0 次（合規）</span>`
-            : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800">${s.violations.length} 次：${s.violations.join("、")}</span>`;
-
-        tr.innerHTML = `
-          <td class="py-2.5 px-3 text-left font-bold text-slate-800">${s.name}</td>
-          <td class="py-2.5 px-2 bg-amber-50/50 font-bold text-amber-900">${s.early1}</td>
-          <td class="py-2.5 px-2 bg-amber-50/50 font-bold text-amber-900">${s.late1}</td>
-          <td class="py-2.5 px-2 bg-amber-100/70 font-black text-amber-950">${s.total1}</td>
-          <td class="py-2.5 px-2 text-slate-700 font-medium">${s.workDays}</td>
-          <td class="py-2.5 px-2 text-sky-700 font-medium">${s.offDays}</td>
-          <td class="py-2.5 px-2 text-amber-700 font-bold">${s.annualDays}</td>
-          <td class="py-2.5 px-3">${violationHtml}</td>
-        `;
-        tbody.appendChild(tr);
-      });
-
-      const max1 = rank1Counts.length ? Math.max(...rank1Counts) : 0;
-      const min1 = rank1Counts.length ? Math.min(...rank1Counts) : 0;
-      const diff = max1 - min1;
-
-      if (totalViolations === 0) {
-        const text = `✓ 全月零同班別連莊`;
-        topBadge.className = "shrink-0 px-2.5 py-1 rounded-full font-bold bg-emerald-100 text-emerald-800";
-        topBadge.textContent = text;
-        overallBadge.className = "text-xs px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold";
-        overallBadge.textContent = `${text}・總 1 班次數落差：${diff} 次`;
-      } else {
-        const text = `⚠ 偵測到 ${totalViolations} 處連莊`;
-        topBadge.className = "shrink-0 px-2.5 py-1 rounded-full font-bold bg-rose-100 text-rose-800";
-        topBadge.textContent = text;
-        overallBadge.className = "text-xs px-3 py-1 rounded-full bg-rose-100 text-rose-800 font-bold";
-        overallBadge.textContent = `${text}・總 1 班次數落差：${diff} 次`;
+        container.appendChild(clearBtn);
       }
     }
 
     // =========================================================================
-    // 9. 匯出功能：複製到 Excel / 下載 .xlsx / 列印
+    // 9. 匯出功能：複製到 Excel / 下載 .xlsx / 列印（完全同步動態休假格數）
     // =========================================================================
     function buildExportAoA() {
       const title = document.getElementById("roster-title-input").value.trim() || "值班表";
-      const aoa = [
-        [title, "", "", "", "", "", "", "", "", "", "", "", ""],
-        ["日期", "星期", "早班", "", "", "晚班", "", "", "休假", "", "", "備班", ""],
-        ["", "", "1班", "2班", "3班", "1班", "2班", "3班", "休1", "休2", "休3", "備1", "備2"]
-      ];
+      const { morningCols, eveningCols, offCols, backupCols, totalCols } = computeDynamicCols();
+      const pairColSpans = getContactPairSpans(totalCols);
+
+      const titleRow = new Array(totalCols).fill("");
+      titleRow[0] = title;
+
+      const headerRow1 = ["日期", "星期"];
+      headerRow1.push("早班", ...new Array(morningCols - 1).fill(""));
+      headerRow1.push("晚班", ...new Array(eveningCols - 1).fill(""));
+      headerRow1.push("休假", ...new Array(offCols - 1).fill(""));
+      headerRow1.push("備班", ...new Array(backupCols - 1).fill(""));
+
+      const headerRow2 = ["", ""];
+      for (let i = 1; i <= morningCols; i++) headerRow2.push(`${i}班`);
+      for (let i = 1; i <= eveningCols; i++) headerRow2.push(`${i}班`);
+      for (let i = 1; i <= offCols; i++) headerRow2.push(`休${i}`);
+      headerRow2.push("備1", "備2");
+
+      const aoa = [titleRow, headerRow1, headerRow2];
 
       generatedRoster.forEach(day => {
         const holidayInfo = getHolidayForDate(selectedYear, selectedMonth, day.date);
@@ -1820,54 +2002,62 @@
           return tag ? `${item.name}(${tag})` : item.name;
         };
 
-        const early0 = (isCnyFestive && day.early.length === 0) ? (holidayInfo.cnyEarly || "🏮 新春大吉・恭賀新禧 🧨") : (day.early[0] || "");
-        const early1 = (isCnyFestive && day.early.length === 0) ? "" : (day.early[1] || "");
-        const early2 = (isCnyFestive && day.early.length === 0) ? "" : (day.early[2] || "");
+        const row = [day.date, day.weekday];
 
-        const late0 = (isCnyFestive && day.late.length === 0) ? (holidayInfo.cnyLate || "🧧 財源廣進・業績長紅 ✨") : (day.late[0] || "");
-        const late1 = (isCnyFestive && day.late.length === 0) ? "" : (day.late[1] || "");
-        const late2 = (isCnyFestive && day.late.length === 0) ? "" : (day.late[2] || "");
+        // 早班
+        if (isCnyFestive && day.early.length === 0) {
+          row.push(holidayInfo.cnyEarly || "🏮 新春大吉・恭賀新禧 🧨", ...new Array(morningCols - 1).fill(""));
+        } else {
+          for (let i = 0; i < morningCols; i++) row.push(day.early[i] || "");
+        }
 
-        const off0 = isAllOff ? "全員休假" : formatOff(day.off[0]);
-        const off1 = isAllOff ? "" : formatOff(day.off[1]);
-        const off2 = isAllOff ? "" : formatOff(day.off[2]);
+        // 晚班
+        if (isCnyFestive && day.late.length === 0) {
+          row.push(holidayInfo.cnyLate || "🧧 財源廣進・業績長紅 ✨", ...new Array(eveningCols - 1).fill(""));
+        } else {
+          for (let i = 0; i < eveningCols; i++) row.push(day.late[i] || "");
+        }
 
-        aoa.push([
-          day.date,
-          day.weekday,
-          early0,
-          early1,
-          early2,
-          late0,
-          late1,
-          late2,
-          off0,
-          off1,
-          off2,
-          holidayText || day.backup[0] || "",
-          holidayText ? "" : (day.backup[1] || "")
-        ]);
+        // 休假
+        if (isAllOff) {
+          row.push("全員休假", ...new Array(offCols - 1).fill(""));
+        } else {
+          for (let i = 0; i < offCols; i++) row.push(formatOff(day.off[i]));
+        }
+
+        // 備班
+        row.push(holidayText || day.backup[0] || "");
+        row.push(holidayText ? "" : (day.backup[1] || ""));
+
+        aoa.push(row);
       });
 
       // 加入「來店接序」與本月業績打油詩
-      aoa.push([
-        "來店接序", "", "1", "2", "3",
-        getMonthlyVerse(selectedMonth), "", "", "", "", "", "", ""
-      ]);
+      const verseRow = new Array(totalCols).fill("");
+      verseRow[0] = "來店接序";
+      verseRow[2] = "1";
+      verseRow[3] = "2";
+      verseRow[4] = "3";
+      verseRow[5] = getMonthlyVerse(selectedMonth);
+      aoa.push(verseRow);
 
       // 加入完整人員聯絡電話表（每列 3 組）
       const perRow = 3;
       const totalRows = Math.max(1, Math.ceil(staffDirectory.length / perRow));
       for (let r = 0; r < totalRows; r++) {
-        const p0 = staffDirectory[r * perRow];
-        const p1 = staffDirectory[r * perRow + 1];
-        const p2 = staffDirectory[r * perRow + 2];
-        aoa.push([
-          r === 0 ? "休 假" : "", "",
-          p0 ? p0.name : "", p0 ? (p0.phone || "") : "", "",
-          p1 ? p1.name : "", "", p1 ? (p1.phone || "") : "", "",
-          p2 ? p2.name : "", "", p2 ? (p2.phone || "") : "", ""
-        ]);
+        const dirRow = new Array(totalCols).fill("");
+        if (r === 0) dirRow[0] = "休 假";
+        let colCursor = 2;
+        for (let i = 0; i < perRow; i++) {
+          const person = staffDirectory[r * perRow + i];
+          const spans = pairColSpans[i];
+          if (person) {
+            dirRow[colCursor] = person.name;
+            dirRow[colCursor + spans.nameSpan] = person.phone || "";
+          }
+          colCursor += spans.nameSpan + spans.phoneSpan;
+        }
+        aoa.push(dirRow);
       }
 
       return aoa;
@@ -1879,31 +2069,35 @@
         return;
       }
       const title = document.getElementById("roster-title-input").value.trim() || "值班表";
+      const { morningCols, eveningCols, offCols, backupCols, totalCols } = computeDynamicCols();
+      const pairColSpans = getContactPairSpans(totalCols);
+
       const container = document.createElement("div");
       container.style.position = "fixed";
       container.style.left = "-9999px";
       container.style.top = "0";
 
+      let earlySubHtml = "";
+      for (let i = 1; i <= morningCols; i++) earlySubHtml += `<th style="background:#f1f5f9;border:1px solid #333;">${i}班</th>`;
+      let lateSubHtml = "";
+      for (let i = 1; i <= eveningCols; i++) lateSubHtml += `<th style="background:#1e293b;color:#fff;border:1px solid #333;">${i}班</th>`;
+      let offSubHtml = "";
+      for (let i = 1; i <= offCols; i++) offSubHtml += `<th style="background:#4BA3B8;color:#fff;border:1px solid #333;">休${i}</th>`;
+
       let rowsHtml = `
-        <tr><th colspan="13" style="background:#ff6b81;color:#000;font-weight:bold;font-size:16px;text-align:center;border:1px solid #333;">${title}</th></tr>
+        <tr><th colspan="${totalCols}" style="background:#ff6b81;color:#000;font-weight:bold;font-size:16px;text-align:center;border:1px solid #333;">${title}</th></tr>
         <tr>
           <th rowspan="2" style="background:#fff;border:1px solid #333;">日期</th>
           <th rowspan="2" style="background:#fff;border:1px solid #333;">星期</th>
-          <th colspan="3" style="background:#fff;border:1px solid #333;">早班</th>
-          <th colspan="3" style="background:#000;color:#fff;border:1px solid #333;">晚班</th>
-          <th colspan="3" style="background:#4BA3B8;color:#fff;border:1px solid #333;">休假</th>
-          <th colspan="2" style="background:#fff;border:1px solid #333;">備班</th>
+          <th colspan="${morningCols}" style="background:#fff;border:1px solid #333;">早班</th>
+          <th colspan="${eveningCols}" style="background:#000;color:#fff;border:1px solid #333;">晚班</th>
+          <th colspan="${offCols}" style="background:#4BA3B8;color:#fff;border:1px solid #333;">休假</th>
+          <th colspan="${backupCols}" style="background:#fff;border:1px solid #333;">備班</th>
         </tr>
         <tr>
-          <th style="background:#f1f5f9;border:1px solid #333;">1班</th>
-          <th style="background:#f1f5f9;border:1px solid #333;">2班</th>
-          <th style="background:#f1f5f9;border:1px solid #333;">3班</th>
-          <th style="background:#1e293b;color:#fff;border:1px solid #333;">1班</th>
-          <th style="background:#1e293b;color:#fff;border:1px solid #333;">2班</th>
-          <th style="background:#1e293b;color:#fff;border:1px solid #333;">3班</th>
-          <th style="background:#4BA3B8;color:#fff;border:1px solid #333;">休1</th>
-          <th style="background:#4BA3B8;color:#fff;border:1px solid #333;">休2</th>
-          <th style="background:#4BA3B8;color:#fff;border:1px solid #333;">休3</th>
+          ${earlySubHtml}
+          ${lateSubHtml}
+          ${offSubHtml}
           <th style="background:#f8fafc;border:1px solid #333;">備1</th>
           <th style="background:#f8fafc;border:1px solid #333;">備2</th>
         </tr>
@@ -1926,19 +2120,19 @@
         };
 
         const earlyColsHtml = (isCnyFestive && day.early.length === 0)
-          ? `<td colspan="3" style="text-align:center;background:#b91c1c;color:#fef08a;font-weight:bold;border:1px solid #facc15;">${holidayInfo.cnyEarly || "🏮 新春大吉・恭賀新禧 🧨"}</td>`
-          : [0, 1, 2].map(i => `<td style="text-align:center;${isCnyFestive ? "background:#b91c1c;color:#fef9c3;font-weight:bold;border:1px solid #facc15;" : "border:1px solid #333;"}">${day.early[i] || ""}</td>`).join("");
+          ? `<td colspan="${morningCols}" style="text-align:center;background:#b91c1c;color:#fef08a;font-weight:bold;border:1px solid #facc15;">${holidayInfo.cnyEarly || "🏮 新春大吉・恭賀新禧 🧨"}</td>`
+          : Array.from({ length: morningCols }, (_, i) => `<td style="text-align:center;${isCnyFestive ? "background:#b91c1c;color:#fef9c3;font-weight:bold;border:1px solid #facc15;" : "border:1px solid #333;"}">${day.early[i] || ""}</td>`).join("");
 
         const lateColsHtml = (isCnyFestive && day.late.length === 0)
-          ? `<td colspan="3" style="text-align:center;background:#b91c1c;color:#fef08a;font-weight:bold;border:1px solid #facc15;">${holidayInfo.cnyLate || "🧧 財源廣進・業績長紅 ✨"}</td>`
-          : [0, 1, 2].map(i => `<td style="text-align:center;${isCnyFestive ? "background:#b91c1c;color:#fef9c3;font-weight:bold;border:1px solid #facc15;" : "border:1px solid #333;"}">${day.late[i] || ""}</td>`).join("");
+          ? `<td colspan="${eveningCols}" style="text-align:center;background:#b91c1c;color:#fef08a;font-weight:bold;border:1px solid #facc15;">${holidayInfo.cnyLate || "🧧 財源廣進・業績長紅 ✨"}</td>`
+          : Array.from({ length: eveningCols }, (_, i) => `<td style="text-align:center;${isCnyFestive ? "background:#b91c1c;color:#fef9c3;font-weight:bold;border:1px solid #facc15;" : "border:1px solid #333;"}">${day.late[i] || ""}</td>`).join("");
 
         const offColsHtml = isAllOff
-          ? `<td colspan="3" style="text-align:center;background:${isCnyFestive ? "#991b1b" : "#0284c7"};color:${isCnyFestive ? "#fef08a" : "#ffffff"};font-weight:bold;border:1px solid #333;">${isCnyFestive ? "🧧 全員休假" : "全員休假"}</td>`
-          : [0, 1, 2].map(i => `<td style="text-align:center;background:#4BA3B8;color:#fff;border:1px solid #333;">${formatOffHtml(day.off[i])}</td>`).join("");
+          ? `<td colspan="${offCols}" style="text-align:center;background:${isCnyFestive ? "#991b1b" : "#0284c7"};color:${isCnyFestive ? "#fef08a" : "#ffffff"};font-weight:bold;border:1px solid #333;">${isCnyFestive ? "🧧 全員休假" : "全員休假"}</td>`
+          : Array.from({ length: offCols }, (_, i) => `<td style="text-align:center;background:#4BA3B8;color:#fff;border:1px solid #333;">${formatOffHtml(day.off[i])}</td>`).join("");
 
         const backupColsHtml = holidayPreset
-          ? `<td colspan="2" style="text-align:center;background:${holidayPreset.bg};color:${holidayPreset.text};font-weight:bold;border:1px solid #333;">${holidayIcon} ${holidayInfo.label || holidayPreset.defaultLabel}</td>`
+          ? `<td colspan="${backupCols}" style="text-align:center;background:${holidayPreset.bg};color:${holidayPreset.text};font-weight:bold;border:1px solid #333;">${holidayIcon} ${holidayInfo.label || holidayPreset.defaultLabel}</td>`
           : `<td style="text-align:center;border:1px solid #333;">${day.backup[0] || ""}</td><td style="text-align:center;border:1px solid #333;">${day.backup[1] || ""}</td>`;
 
         rowsHtml += `<tr>
@@ -1958,16 +2152,11 @@
         <td style="text-align:center;background:#000;color:#fff;font-weight:bold;border:1px solid #333;">1</td>
         <td style="text-align:center;background:#000;color:#fff;font-weight:bold;border:1px solid #333;">2</td>
         <td style="text-align:center;background:#000;color:#fff;font-weight:bold;border:1px solid #333;">3</td>
-        <td colspan="8" style="text-align:center;background:#fff1f2;color:#e11d48;font-weight:bold;border:1px solid #333;">${verse}</td>
+        <td colspan="${totalCols - 5}" style="text-align:center;background:#fff1f2;color:#e11d48;font-weight:bold;border:1px solid #333;">${verse}</td>
       </tr>`;
 
       const perRow = 3;
       const totalRows = Math.max(1, Math.ceil(staffDirectory.length / perRow));
-      const pairColSpans = [
-        { nameSpan: 1, phoneSpan: 2 },
-        { nameSpan: 2, phoneSpan: 2 },
-        { nameSpan: 2, phoneSpan: 2 }
-      ];
       for (let r = 0; r < totalRows; r++) {
         let dirRow = r === 0
           ? `<td colspan="2" style="text-align:center;background:#4BA3B8;color:#fff;font-weight:bold;border:1px solid #333;">休 假</td>`
@@ -2011,17 +2200,24 @@
         return;
       }
       try {
+        const { morningCols, eveningCols, offCols, backupCols, totalCols } = computeDynamicCols();
+        const pairColSpans = getContactPairSpans(totalCols);
+        const earlyStart = 2;
+        const lateStart = earlyStart + morningCols;
+        const offStart = lateStart + eveningCols;
+        const backupStart = offStart + offCols;
+
         const aoa = buildExportAoA();
         const ws = XLSX.utils.aoa_to_sheet(aoa);
 
         ws["!merges"] = [
-          { s: { r: 0, c: 0 }, e: { r: 0, c: 12 } },
+          { s: { r: 0, c: 0 }, e: { r: 0, c: totalCols - 1 } },
           { s: { r: 1, c: 0 }, e: { r: 2, c: 0 } },
           { s: { r: 1, c: 1 }, e: { r: 2, c: 1 } },
-          { s: { r: 1, c: 2 }, e: { r: 1, c: 4 } },
-          { s: { r: 1, c: 5 }, e: { r: 1, c: 7 } },
-          { s: { r: 1, c: 8 }, e: { r: 1, c: 10 } },
-          { s: { r: 1, c: 11 }, e: { r: 1, c: 12 } }
+          { s: { r: 1, c: earlyStart }, e: { r: 1, c: earlyStart + morningCols - 1 } },
+          { s: { r: 1, c: lateStart }, e: { r: 1, c: lateStart + eveningCols - 1 } },
+          { s: { r: 1, c: offStart }, e: { r: 1, c: offStart + offCols - 1 } },
+          { s: { r: 1, c: backupStart }, e: { r: 1, c: backupStart + backupCols - 1 } }
         ];
 
         // 針對全員休假與過年喜氣合併格加上 Excel 儲存格合併
@@ -2031,16 +2227,16 @@
           const isCnyFestive = Boolean(holidayInfo && holidayInfo.cnyFestive);
           const isAllOff = (day.early.length === 0 && day.late.length === 0 && day.off.length > 0) || Boolean(holidayInfo && holidayInfo.allOff);
           if (isCnyFestive && day.early.length === 0) {
-            ws["!merges"].push({ s: { r: rowIdx, c: 2 }, e: { r: rowIdx, c: 4 } });
+            ws["!merges"].push({ s: { r: rowIdx, c: earlyStart }, e: { r: rowIdx, c: earlyStart + morningCols - 1 } });
           }
           if (isCnyFestive && day.late.length === 0) {
-            ws["!merges"].push({ s: { r: rowIdx, c: 5 }, e: { r: rowIdx, c: 7 } });
+            ws["!merges"].push({ s: { r: rowIdx, c: lateStart }, e: { r: rowIdx, c: lateStart + eveningCols - 1 } });
           }
           if (isAllOff) {
-            ws["!merges"].push({ s: { r: rowIdx, c: 8 }, e: { r: rowIdx, c: 10 } });
+            ws["!merges"].push({ s: { r: rowIdx, c: offStart }, e: { r: rowIdx, c: offStart + offCols - 1 } });
           }
           if (holidayInfo) {
-            ws["!merges"].push({ s: { r: rowIdx, c: 11 }, e: { r: rowIdx, c: 12 } });
+            ws["!merges"].push({ s: { r: rowIdx, c: backupStart }, e: { r: rowIdx, c: backupStart + backupCols - 1 } });
           }
         });
 
@@ -2048,28 +2244,31 @@
         const footerStartRow = 3 + generatedRoster.length;
         ws["!merges"].push(
           { s: { r: footerStartRow, c: 0 }, e: { r: footerStartRow, c: 1 } },
-          { s: { r: footerStartRow, c: 5 }, e: { r: footerStartRow, c: 12 } }
+          { s: { r: footerStartRow, c: 5 }, e: { r: footerStartRow, c: totalCols - 1 } }
         );
         const dirRowsCount = Math.max(1, Math.ceil(staffDirectory.length / 3));
         for (let r = 0; r < dirRowsCount; r++) {
           const rowIdx = footerStartRow + 1 + r;
-          ws["!merges"].push(
-            { s: { r: rowIdx, c: 0 }, e: { r: rowIdx, c: 1 } },
-            { s: { r: rowIdx, c: 3 }, e: { r: rowIdx, c: 4 } },
-            { s: { r: rowIdx, c: 5 }, e: { r: rowIdx, c: 6 } },
-            { s: { r: rowIdx, c: 7 }, e: { r: rowIdx, c: 8 } },
-            { s: { r: rowIdx, c: 9 }, e: { r: rowIdx, c: 10 } },
-            { s: { r: rowIdx, c: 11 }, e: { r: rowIdx, c: 12 } }
-          );
+          ws["!merges"].push({ s: { r: rowIdx, c: 0 }, e: { r: rowIdx, c: 1 } });
+          let colCursor = 2;
+          for (let i = 0; i < 3; i++) {
+            const spans = pairColSpans[i];
+            if (spans.nameSpan > 1) {
+              ws["!merges"].push({ s: { r: rowIdx, c: colCursor }, e: { r: rowIdx, c: colCursor + spans.nameSpan - 1 } });
+            }
+            if (spans.phoneSpan > 1) {
+              ws["!merges"].push({ s: { r: rowIdx, c: colCursor + spans.nameSpan }, e: { r: rowIdx, c: colCursor + spans.nameSpan + spans.phoneSpan - 1 } });
+            }
+            colCursor += spans.nameSpan + spans.phoneSpan;
+          }
         }
 
-        ws["!cols"] = [
-          { wch: 6 }, { wch: 6 },
-          { wch: 10 }, { wch: 10 }, { wch: 10 },
-          { wch: 10 }, { wch: 10 }, { wch: 10 },
-          { wch: 12 }, { wch: 12 }, { wch: 12 },
-          { wch: 14 }, { wch: 10 }
-        ];
+        const colsConfig = [{ wch: 6 }, { wch: 6 }];
+        for (let i = 0; i < morningCols; i++) colsConfig.push({ wch: 10 });
+        for (let i = 0; i < eveningCols; i++) colsConfig.push({ wch: 10 });
+        for (let i = 0; i < offCols; i++) colsConfig.push({ wch: 12 });
+        colsConfig.push({ wch: 14 }, { wch: 10 });
+        ws["!cols"] = colsConfig;
 
         const wb = XLSX.utils.book_new();
         const title = document.getElementById("roster-title-input").value.trim() || "值班表";
