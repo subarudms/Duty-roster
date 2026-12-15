@@ -167,6 +167,60 @@
       filter: brightness(1.1);
     }
 
+    /* 濃烈過年喜氣感裝飾（除夕～初四） */
+    .cny-festive-merged {
+      background:
+        repeating-linear-gradient(45deg, rgba(254, 240, 138, 0.08) 0px, rgba(254, 240, 138, 0.08) 4px, transparent 4px, transparent 10px),
+        linear-gradient(135deg, #991b1b 0%, #dc2626 50%, #b91c1c 100%) !important;
+      color: #fef08a !important;
+      font-weight: 900 !important;
+      font-size: 12px !important;
+      letter-spacing: 0.08em;
+      text-shadow: 0 1px 2px rgba(69, 10, 10, 0.75);
+      box-shadow: inset 0 0 0 1.5px #facc15, inset 0 0 0 3px rgba(127, 29, 29, 0.85);
+      cursor: pointer;
+    }
+    .cny-festive-duty {
+      background: linear-gradient(135deg, #991b1b 0%, #dc2626 100%) !important;
+      color: #fef9c3 !important;
+      font-weight: 800 !important;
+      box-shadow: inset 0 0 0 1.5px #facc15;
+      text-shadow: 0 1px 1px rgba(69, 10, 10, 0.6);
+    }
+    .cny-festive-duty:hover {
+      background: linear-gradient(135deg, #b91c1c 0%, #ef4444 100%) !important;
+      color: #ffffff !important;
+    }
+    .cny-all-off-cell {
+      background: linear-gradient(90deg, #991b1b 0%, #b91c1c 50%, #991b1b 100%) !important;
+      box-shadow: inset 0 0 0 1.5px #facc15;
+    }
+    .cny-all-off-badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, #fef08a 0%, #facc15 100%);
+      color: #991b1b;
+      font-weight: 900;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+    .normal-all-off-cell {
+      background: linear-gradient(90deg, #0369a1 0%, #0284c7 50%, #0369a1 100%) !important;
+    }
+    .normal-all-off-badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 9999px;
+      background-color: #0c4a6e;
+      color: #ffffff;
+      border: 1px solid #bae6fd;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+    }
+
     /* 備班可編輯格 */
     .backup-input {
       width: 100%;
@@ -336,20 +390,25 @@
 
         <!-- 匯入方式按鈕列 -->
         <div class="grid grid-cols-2 gap-2">
-          <button id="btn-load-sample" type="button" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-sm font-semibold transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <button id="btn-load-sample" type="button" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs sm:text-sm font-semibold transition">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
             </svg>
             載入 1 月範本
           </button>
 
-          <label class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-300 text-sm font-semibold cursor-pointer transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <label class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-300 text-xs sm:text-sm font-semibold cursor-pointer transition">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
             </svg>
             上傳 Excel / CSV
             <input id="file-upload" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
           </label>
+
+          <button id="btn-load-cny-sample" type="button" class="col-span-2 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-amber-100 border border-amber-400 text-xs sm:text-sm font-bold shadow-xs transition">
+            <span>🧧</span>
+            載入 2 月過年範本 (2027・除夕～初四全員休假)
+          </button>
         </div>
 
         <!-- 直接貼上區 -->
@@ -673,6 +732,16 @@
                 <input id="admin-holiday-label" type="text" placeholder="留空則使用預設節日名稱" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white" />
               </div>
             </div>
+            <div class="flex flex-wrap items-center gap-4 pt-1 text-xs text-slate-700">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold">
+                <input id="admin-holiday-all-off" type="checkbox" class="rounded text-rose-600 focus:ring-rose-500" />
+                <span>設為「全員休假」（休假欄不列出姓名）</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold text-red-800">
+                <input id="admin-holiday-cny-festive" type="checkbox" class="rounded text-red-600 focus:ring-red-500" />
+                <span>🏮 套用過年喜氣裝飾（除夕～初四風格）</span>
+              </label>
+            </div>
             <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
               <button id="btn-save-holiday" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-xs transition">
                 + 套用節日標示
@@ -765,6 +834,19 @@
       "80362\t劉江偉\tC\tA\t例\tC\tA\t休\tC\tA\t元旦\tC\tA\t例\tC\tA\t休\tC\tA\t例\tC\tA\t休\tC\tA\t例\tC\tA\t休\tC\tA\tC\t例"
     ].join("\n");
 
+    // 內建 2027 年 2 月過年排班範本（2/5 除夕 ～ 2/9 大年初四全員休假）
+    const FEBRUARY_CNY_SAMPLE_TSV = [
+      "員工代號\t日期\t1\t2\t3\t4\t5\t6\t7\t8\t9\t10\t11\t12\t13\t14\t15\t16\t17\t18\t19\t20\t21\t22\t23\t24\t25\t26\t27\t28",
+      "\t星期\t一\t二\t三\t四\t五\t六\t日\t一\t二\t三\t四\t五\t六\t日\t一\t二\t三\t四\t五\t六\t日\t一\t二\t三\t四\t五\t六\t日",
+      "80278\t陳德珊\tO\tO\tO\tO\t除夕\t春節\t春節\t春節\t年假\tO\tO\tO\tO\t例\tO\tO\tO\t休\tO\tO\t例\tO\tO\tO\t休\tO\tO\t例",
+      "80210\t陳媺媐\tA\tC\t休\tA\t除夕\t春節\t春節\t春節\t年假\tA\tC\t休\tA\tC\t例\tA\tC\t休\tA\tC\t例\tA\tC\t休\tA\tC\t例\tA",
+      "80267\t蔡威德\tC\t休\tA\tC\t除夕\t春節\t春節\t春節\t年假\tC\t休\tA\tC\t例\tA\tC\t休\tA\tC\t例\tA\tC\t休\tA\tC\t例\tA\tC",
+      "80344\t黃振瑞\t休\tA\tC\t例\t除夕\t春節\t春節\t春節\t年假\tA\tC\t例\tA\tC\t休\tA\tC\t例\tA\tC\t休\tA\tC\t例\tA\tC\t休\tA",
+      "40638\t洪瑞明\tA\tC\t例\tA\t除夕\t春節\t春節\t春節\t年假\t休\tA\tC\t例\tA\tC\t休\tA\tC\t例\tA\tC\t休\tA\tC\t例\tA\tC\t休",
+      "80385\t黃煒森\tC\t例\tA\tC\t除夕\t春節\t春節\t春節\t年假\tC\tA\t休\tC\tA\t例\tC\tA\t休\tC\tA\t例\tC\tA\t休\tC\tA\t例\tC",
+      "80362\t劉江偉\t例\tA\tC\t休\t除夕\t春節\t春節\t春節\t年假\t例\tC\tA\t休\tC\tA\t例\tC\tA\t休\tC\tA\t例\tC\tA\t休\tC\tA\t例"
+    ].join("\n");
+
     // 1/1 初始排序偏好（早班洪瑞明1、黃振瑞2；晚班蔡威德1、劉江偉2）
     const INITIAL_TIE_BREAK_ORDER = ["洪瑞明", "蔡威德", "黃煒森", "陳媺媐", "黃振瑞", "劉江偉"];
 
@@ -822,19 +904,23 @@
 
     const OFFICIAL_LUNAR_HOLIDAYS = {
       "2026": {
-        "2-16": { presetKey: "lunar",     label: "除夕圍爐", icon: "🧧" },
-        "2-17": { presetKey: "lunar",     label: "新春快樂", icon: "🧧" },
-        "2-18": { presetKey: "lunar",     label: "新春快樂", icon: "🧧" },
-        "2-19": { presetKey: "lunar",     label: "新春快樂", icon: "🧧" },
-        "6-19": { presetKey: "dragon",    label: "端午安康", icon: "🐉" },
+        "2-16": { presetKey: "lunar", label: "除夕圍爐", icon: "🧧", cnyFestive: true, cnyEarly: "🏮 除夕圍爐・辭舊迎新 🧨", cnyLate: "🧧 團圓納福・業績長紅 ✨" },
+        "2-17": { presetKey: "lunar", label: "大年初一", icon: "🧧", cnyFestive: true, cnyEarly: "🧧 大年初一・新春大吉 🏮", cnyLate: "🎆 鴻運當頭・財源廣進 💰" },
+        "2-18": { presetKey: "lunar", label: "大年初二", icon: "🏮", cnyFestive: true, cnyEarly: "🏮 大年初二・迎春納福 🧧", cnyLate: "🎊 喜氣洋洋・開春大發 ✨" },
+        "2-19": { presetKey: "lunar", label: "大年初三", icon: "🧨", cnyFestive: true, cnyEarly: "🧨 大年初三・福星高照 🏮", cnyLate: "💰 招財進寶・萬事如意 🧧" },
+        "2-20": { presetKey: "lunar", label: "大年初四", icon: "💰", cnyFestive: true, cnyEarly: "🧧 大年初四・恭迎財神 💰", cnyLate: "🏮 迎財接福・訂單爆棚 🎆" },
+        "2-21": { presetKey: "lunar", label: "大年初五", icon: "🧧" },
+        "6-19": { presetKey: "dragon", label: "端午安康", icon: "🐉" },
         "9-25": { presetKey: "midautumn", label: "中秋快樂", icon: "🌕" }
       },
       "2027": {
-        "2-5":  { presetKey: "lunar",     label: "除夕圍爐", icon: "🧧" },
-        "2-6":  { presetKey: "lunar",     label: "新春快樂", icon: "🧧" },
-        "2-7":  { presetKey: "lunar",     label: "新春快樂", icon: "🧧" },
-        "2-8":  { presetKey: "lunar",     label: "新春快樂", icon: "🧧" },
-        "6-9":  { presetKey: "dragon",    label: "端午安康", icon: "🐉" },
+        "2-5":  { presetKey: "lunar", label: "除夕圍爐", icon: "🧧", cnyFestive: true, cnyEarly: "🏮 除夕圍爐・辭舊迎新 🧨", cnyLate: "🧧 團圓納福・業績長紅 ✨" },
+        "2-6":  { presetKey: "lunar", label: "大年初一", icon: "🧧", cnyFestive: true, cnyEarly: "🧧 大年初一・新春大吉 🏮", cnyLate: "🎆 鴻運當頭・財源廣進 💰" },
+        "2-7":  { presetKey: "lunar", label: "大年初二", icon: "🏮", cnyFestive: true, cnyEarly: "🏮 大年初二・迎春納福 🧧", cnyLate: "🎊 喜氣洋洋・開春大發 ✨" },
+        "2-8":  { presetKey: "lunar", label: "大年初三", icon: "🧨", cnyFestive: true, cnyEarly: "🧨 大年初三・福星高照 🏮", cnyLate: "💰 招財進寶・萬事如意 🧧" },
+        "2-9":  { presetKey: "lunar", label: "大年初四", icon: "💰", cnyFestive: true, cnyEarly: "🧧 大年初四・恭迎財神 💰", cnyLate: "🏮 迎財接福・訂單爆棚 🎆" },
+        "2-10": { presetKey: "lunar", label: "大年初五", icon: "🧧" },
+        "6-9":  { presetKey: "dragon", label: "端午安康", icon: "🐉" },
         "9-15": { presetKey: "midautumn", label: "中秋快樂", icon: "🌕" }
       }
     };
@@ -1304,6 +1390,8 @@
         const holidayInfo = getHolidayForDate(selectedYear, selectedMonth, day.date);
         const holidayPreset = holidayInfo ? (HOLIDAY_PRESETS[holidayInfo.presetKey] || HOLIDAY_PRESETS.custom) : null;
         const holidayIcon = holidayInfo ? (holidayInfo.icon || holidayPreset.icon) : "";
+        const isCnyFestive = Boolean(holidayInfo && holidayInfo.cnyFestive);
+        const isAllOff = (day.early.length === 0 && day.late.length === 0 && day.off.length > 0) || Boolean(holidayInfo && holidayInfo.allOff);
 
         // 日期欄
         const tdDate = document.createElement("td");
@@ -1337,81 +1425,112 @@
         }
         tr.appendChild(tdWeek);
 
-        // 早班 3 欄
-        for (let i = 0; i < 3; i++) {
-          const td = document.createElement("td");
-          const name = day.early[i] || "";
-          td.className = "bg-white";
-          if (name) {
-            const isViolation = currentViolations.has(`${dayIdx}-early-${name}`);
-            const isHighlighted = highlightedStaff === name;
-            let html = `<span>${name}</span>`;
-            if (isHighlighted) {
-              const badgeBg = i === 0 ? "bg-rose-600 text-white" : "bg-slate-700 text-white";
-              html += `<span class="rank-tag ${badgeBg}">早${i + 1}</span>`;
+        // 早班 3 欄（若為除夕～初四且無人值班，合併顯示濃烈過年喜氣裝飾）
+        if (isCnyFestive && day.early.length === 0) {
+          const tdFestiveEarly = document.createElement("td");
+          tdFestiveEarly.colSpan = 3;
+          tdFestiveEarly.className = "cny-festive-merged";
+          tdFestiveEarly.textContent = holidayInfo.cnyEarly || "🏮 新春大吉・恭賀新禧 🧨";
+          tdFestiveEarly.title = "點擊可編輯假日設定";
+          tdFestiveEarly.addEventListener("click", () => openAdminModal("holidays", day.date));
+          tr.appendChild(tdFestiveEarly);
+        } else {
+          for (let i = 0; i < 3; i++) {
+            const td = document.createElement("td");
+            const name = day.early[i] || "";
+            td.className = isCnyFestive ? "cny-festive-duty" : "bg-white";
+            if (name) {
+              const isViolation = currentViolations.has(`${dayIdx}-early-${name}`);
+              const isHighlighted = highlightedStaff === name;
+              let html = isCnyFestive ? `<span>🏮 ${name}</span>` : `<span>${name}</span>`;
+              if (isHighlighted) {
+                const badgeBg = i === 0 ? "bg-rose-600 text-white" : "bg-slate-700 text-white";
+                html += `<span class="rank-tag ${badgeBg}">早${i + 1}</span>`;
+              }
+              if (isViolation) {
+                html += `<span class="violation-badge">連莊</span>`;
+                td.classList.add("violation-cell");
+              }
+              td.innerHTML = html;
+              if (isHighlighted && !isViolation) td.classList.add("highlight-staff");
+              if (day.early.length >= 2) {
+                td.classList.add("shift-cell-interactive");
+                td.title = "點擊與同班夥伴互換 1 / 2 / 3 班順序";
+                td.addEventListener("click", () => swapShiftOrder(dayIdx, "early", i));
+              }
             }
-            if (isViolation) {
-              html += `<span class="violation-badge">連莊</span>`;
-              td.classList.add("violation-cell");
-            }
-            td.innerHTML = html;
-            if (isHighlighted && !isViolation) td.classList.add("highlight-staff");
-            if (day.early.length >= 2) {
-              td.classList.add("shift-cell-interactive");
-              td.title = "點擊與同班夥伴互換 1 / 2 / 3 班順序";
-              td.addEventListener("click", () => swapShiftOrder(dayIdx, "early", i));
-            }
+            tr.appendChild(td);
           }
-          tr.appendChild(td);
         }
 
-        // 晚班 3 欄
-        for (let i = 0; i < 3; i++) {
-          const td = document.createElement("td");
-          const name = day.late[i] || "";
-          td.className = "bg-white";
-          if (name) {
-            const isViolation = currentViolations.has(`${dayIdx}-late-${name}`);
-            const isHighlighted = highlightedStaff === name;
-            let html = `<span>${name}</span>`;
-            if (isHighlighted) {
-              const badgeBg = i === 0 ? "bg-indigo-600 text-white" : "bg-slate-700 text-white";
-              html += `<span class="rank-tag ${badgeBg}">晚${i + 1}</span>`;
+        // 晚班 3 欄（若為除夕～初四且無人值班，合併顯示濃烈過年喜氣裝飾）
+        if (isCnyFestive && day.late.length === 0) {
+          const tdFestiveLate = document.createElement("td");
+          tdFestiveLate.colSpan = 3;
+          tdFestiveLate.className = "cny-festive-merged";
+          tdFestiveLate.textContent = holidayInfo.cnyLate || "🧧 財源廣進・業績長紅 ✨";
+          tdFestiveLate.title = "點擊可編輯假日設定";
+          tdFestiveLate.addEventListener("click", () => openAdminModal("holidays", day.date));
+          tr.appendChild(tdFestiveLate);
+        } else {
+          for (let i = 0; i < 3; i++) {
+            const td = document.createElement("td");
+            const name = day.late[i] || "";
+            td.className = isCnyFestive ? "cny-festive-duty" : "bg-white";
+            if (name) {
+              const isViolation = currentViolations.has(`${dayIdx}-late-${name}`);
+              const isHighlighted = highlightedStaff === name;
+              let html = isCnyFestive ? `<span>🧧 ${name}</span>` : `<span>${name}</span>`;
+              if (isHighlighted) {
+                const badgeBg = i === 0 ? "bg-indigo-600 text-white" : "bg-slate-700 text-white";
+                html += `<span class="rank-tag ${badgeBg}">晚${i + 1}</span>`;
+              }
+              if (isViolation) {
+                html += `<span class="violation-badge">連莊</span>`;
+                td.classList.add("violation-cell");
+              }
+              td.innerHTML = html;
+              if (isHighlighted && !isViolation) td.classList.add("highlight-staff");
+              if (day.late.length >= 2) {
+                td.classList.add("shift-cell-interactive");
+                td.title = "點擊與同班夥伴互換 1 / 2 / 3 班順序";
+                td.addEventListener("click", () => swapShiftOrder(dayIdx, "late", i));
+              }
             }
-            if (isViolation) {
-              html += `<span class="violation-badge">連莊</span>`;
-              td.classList.add("violation-cell");
-            }
-            td.innerHTML = html;
-            if (isHighlighted && !isViolation) td.classList.add("highlight-staff");
-            if (day.late.length >= 2) {
-              td.classList.add("shift-cell-interactive");
-              td.title = "點擊與同班夥伴互換 1 / 2 / 3 班順序";
-              td.addEventListener("click", () => swapShiftOrder(dayIdx, "late", i));
-            }
+            tr.appendChild(td);
           }
-          tr.appendChild(td);
         }
 
-        // 休假 3 欄（特休徽章 + 點擊快速切換特休）
-        for (let i = 0; i < 3; i++) {
-          const td = document.createElement("td");
-          const offItem = day.off[i];
-          td.className = "bg-off-cell";
-          if (offItem) {
-            td.classList.add("off-cell-interactive");
-            const annualKey = `${day.date}-${offItem.name}`;
-            const annualTag = annualLeaveMarks[annualKey];
-            let html = `<span>${offItem.name}</span>`;
-            if (annualTag) {
-              html += `<span class="annual-leave-badge">${annualTag}</span>`;
+        // 休假 3 欄（全員休假時合併 3 欄且不列出姓名；一般休假顯示姓名與特休徽章）
+        if (isAllOff) {
+          const tdAllOff = document.createElement("td");
+          tdAllOff.colSpan = 3;
+          tdAllOff.className = isCnyFestive ? "cny-all-off-cell" : "normal-all-off-cell";
+          tdAllOff.innerHTML = isCnyFestive
+            ? `<span class="cny-all-off-badge">🧧 全員休假</span>`
+            : `<span class="normal-all-off-badge">全員休假</span>`;
+          tdAllOff.title = "全員休假（不逐一列出個人姓名）";
+          tr.appendChild(tdAllOff);
+        } else {
+          for (let i = 0; i < 3; i++) {
+            const td = document.createElement("td");
+            const offItem = day.off[i];
+            td.className = "bg-off-cell";
+            if (offItem) {
+              td.classList.add("off-cell-interactive");
+              const annualKey = `${day.date}-${offItem.name}`;
+              const annualTag = annualLeaveMarks[annualKey];
+              let html = `<span>${offItem.name}</span>`;
+              if (annualTag) {
+                html += `<span class="annual-leave-badge">${annualTag}</span>`;
+              }
+              td.innerHTML = html;
+              td.title = `${offItem.name}（原假別：${offItem.code}${annualTag ? "・已標示" + annualTag : ""}）— 點擊快速切換特休`;
+              if (highlightedStaff === offItem.name) td.classList.add("highlight-staff-off");
+              td.addEventListener("click", () => toggleAnnualLeaveQuick(day.date, offItem.name));
             }
-            td.innerHTML = html;
-            td.title = `${offItem.name}（原假別：${offItem.code}${annualTag ? "・已標示" + annualTag : ""}）— 點擊快速切換特休`;
-            if (highlightedStaff === offItem.name) td.classList.add("highlight-staff-off");
-            td.addEventListener("click", () => toggleAnnualLeaveQuick(day.date, offItem.name));
+            tr.appendChild(td);
           }
-          tr.appendChild(td);
         }
 
         // 備班 2 欄（僅國定假日正日或自訂特殊假日顯示節日彩蛋橫幅）
@@ -1692,6 +1811,8 @@
         const holidayPreset = holidayInfo ? (HOLIDAY_PRESETS[holidayInfo.presetKey] || HOLIDAY_PRESETS.custom) : null;
         const holidayIcon = holidayInfo ? (holidayInfo.icon || holidayPreset.icon) : "";
         const holidayText = holidayPreset ? `${holidayIcon} ${holidayInfo.label || holidayPreset.defaultLabel}` : "";
+        const isCnyFestive = Boolean(holidayInfo && holidayInfo.cnyFestive);
+        const isAllOff = (day.early.length === 0 && day.late.length === 0 && day.off.length > 0) || Boolean(holidayInfo && holidayInfo.allOff);
 
         const formatOff = (item) => {
           if (!item) return "";
@@ -1699,18 +1820,30 @@
           return tag ? `${item.name}(${tag})` : item.name;
         };
 
+        const early0 = (isCnyFestive && day.early.length === 0) ? (holidayInfo.cnyEarly || "🏮 新春大吉・恭賀新禧 🧨") : (day.early[0] || "");
+        const early1 = (isCnyFestive && day.early.length === 0) ? "" : (day.early[1] || "");
+        const early2 = (isCnyFestive && day.early.length === 0) ? "" : (day.early[2] || "");
+
+        const late0 = (isCnyFestive && day.late.length === 0) ? (holidayInfo.cnyLate || "🧧 財源廣進・業績長紅 ✨") : (day.late[0] || "");
+        const late1 = (isCnyFestive && day.late.length === 0) ? "" : (day.late[1] || "");
+        const late2 = (isCnyFestive && day.late.length === 0) ? "" : (day.late[2] || "");
+
+        const off0 = isAllOff ? "全員休假" : formatOff(day.off[0]);
+        const off1 = isAllOff ? "" : formatOff(day.off[1]);
+        const off2 = isAllOff ? "" : formatOff(day.off[2]);
+
         aoa.push([
           day.date,
           day.weekday,
-          day.early[0] || "",
-          day.early[1] || "",
-          day.early[2] || "",
-          day.late[0] || "",
-          day.late[1] || "",
-          day.late[2] || "",
-          formatOff(day.off[0]),
-          formatOff(day.off[1]),
-          formatOff(day.off[2]),
+          early0,
+          early1,
+          early2,
+          late0,
+          late1,
+          late2,
+          off0,
+          off1,
+          off2,
           holidayText || day.backup[0] || "",
           holidayText ? "" : (day.backup[1] || "")
         ]);
@@ -1780,6 +1913,8 @@
         const holidayInfo = getHolidayForDate(selectedYear, selectedMonth, day.date);
         const holidayPreset = holidayInfo ? (HOLIDAY_PRESETS[holidayInfo.presetKey] || HOLIDAY_PRESETS.custom) : null;
         const holidayIcon = holidayInfo ? (holidayInfo.icon || holidayPreset.icon) : "";
+        const isCnyFestive = Boolean(holidayInfo && holidayInfo.cnyFestive);
+        const isAllOff = (day.early.length === 0 && day.late.length === 0 && day.off.length > 0) || Boolean(holidayInfo && holidayInfo.allOff);
         const dateBg = holidayPreset ? holidayPreset.dateBg : "#ffffff";
         const dateColor = holidayPreset ? holidayPreset.dateText : "#000000";
         const wkBg = holidayPreset ? holidayPreset.dateBg : (day.weekday === "六" ? "#a7f3d0" : day.weekday === "日" ? "#bef264" : "#ffffff");
@@ -1790,6 +1925,18 @@
           return tag ? `${item.name}(${tag})` : item.name;
         };
 
+        const earlyColsHtml = (isCnyFestive && day.early.length === 0)
+          ? `<td colspan="3" style="text-align:center;background:#b91c1c;color:#fef08a;font-weight:bold;border:1px solid #facc15;">${holidayInfo.cnyEarly || "🏮 新春大吉・恭賀新禧 🧨"}</td>`
+          : [0, 1, 2].map(i => `<td style="text-align:center;${isCnyFestive ? "background:#b91c1c;color:#fef9c3;font-weight:bold;border:1px solid #facc15;" : "border:1px solid #333;"}">${day.early[i] || ""}</td>`).join("");
+
+        const lateColsHtml = (isCnyFestive && day.late.length === 0)
+          ? `<td colspan="3" style="text-align:center;background:#b91c1c;color:#fef08a;font-weight:bold;border:1px solid #facc15;">${holidayInfo.cnyLate || "🧧 財源廣進・業績長紅 ✨"}</td>`
+          : [0, 1, 2].map(i => `<td style="text-align:center;${isCnyFestive ? "background:#b91c1c;color:#fef9c3;font-weight:bold;border:1px solid #facc15;" : "border:1px solid #333;"}">${day.late[i] || ""}</td>`).join("");
+
+        const offColsHtml = isAllOff
+          ? `<td colspan="3" style="text-align:center;background:${isCnyFestive ? "#991b1b" : "#0284c7"};color:${isCnyFestive ? "#fef08a" : "#ffffff"};font-weight:bold;border:1px solid #333;">${isCnyFestive ? "🧧 全員休假" : "全員休假"}</td>`
+          : [0, 1, 2].map(i => `<td style="text-align:center;background:#4BA3B8;color:#fff;border:1px solid #333;">${formatOffHtml(day.off[i])}</td>`).join("");
+
         const backupColsHtml = holidayPreset
           ? `<td colspan="2" style="text-align:center;background:${holidayPreset.bg};color:${holidayPreset.text};font-weight:bold;border:1px solid #333;">${holidayIcon} ${holidayInfo.label || holidayPreset.defaultLabel}</td>`
           : `<td style="text-align:center;border:1px solid #333;">${day.backup[0] || ""}</td><td style="text-align:center;border:1px solid #333;">${day.backup[1] || ""}</td>`;
@@ -1797,15 +1944,9 @@
         rowsHtml += `<tr>
           <td style="text-align:center;background:${dateBg};color:${dateColor};font-weight:${holidayPreset ? "bold" : "normal"};border:1px solid #333;">${day.date}${holidayPreset ? " " + holidayIcon : ""}</td>
           <td style="text-align:center;background:${wkBg};color:${dateColor};border:1px solid #333;">${day.weekday}</td>
-          <td style="text-align:center;border:1px solid #333;">${day.early[0] || ""}</td>
-          <td style="text-align:center;border:1px solid #333;">${day.early[1] || ""}</td>
-          <td style="text-align:center;border:1px solid #333;">${day.early[2] || ""}</td>
-          <td style="text-align:center;border:1px solid #333;">${day.late[0] || ""}</td>
-          <td style="text-align:center;border:1px solid #333;">${day.late[1] || ""}</td>
-          <td style="text-align:center;border:1px solid #333;">${day.late[2] || ""}</td>
-          <td style="text-align:center;background:#4BA3B8;color:#fff;border:1px solid #333;">${formatOffHtml(day.off[0])}</td>
-          <td style="text-align:center;background:#4BA3B8;color:#fff;border:1px solid #333;">${formatOffHtml(day.off[1])}</td>
-          <td style="text-align:center;background:#4BA3B8;color:#fff;border:1px solid #333;">${formatOffHtml(day.off[2])}</td>
+          ${earlyColsHtml}
+          ${lateColsHtml}
+          ${offColsHtml}
           ${backupColsHtml}
         </tr>`;
       });
@@ -1882,6 +2023,26 @@
           { s: { r: 1, c: 8 }, e: { r: 1, c: 10 } },
           { s: { r: 1, c: 11 }, e: { r: 1, c: 12 } }
         ];
+
+        // 針對全員休假與過年喜氣合併格加上 Excel 儲存格合併
+        generatedRoster.forEach((day, idx) => {
+          const rowIdx = 3 + idx;
+          const holidayInfo = getHolidayForDate(selectedYear, selectedMonth, day.date);
+          const isCnyFestive = Boolean(holidayInfo && holidayInfo.cnyFestive);
+          const isAllOff = (day.early.length === 0 && day.late.length === 0 && day.off.length > 0) || Boolean(holidayInfo && holidayInfo.allOff);
+          if (isCnyFestive && day.early.length === 0) {
+            ws["!merges"].push({ s: { r: rowIdx, c: 2 }, e: { r: rowIdx, c: 4 } });
+          }
+          if (isCnyFestive && day.late.length === 0) {
+            ws["!merges"].push({ s: { r: rowIdx, c: 5 }, e: { r: rowIdx, c: 7 } });
+          }
+          if (isAllOff) {
+            ws["!merges"].push({ s: { r: rowIdx, c: 8 }, e: { r: rowIdx, c: 10 } });
+          }
+          if (holidayInfo) {
+            ws["!merges"].push({ s: { r: rowIdx, c: 11 }, e: { r: rowIdx, c: 12 } });
+          }
+        });
 
         // 合併底部「來店接序」、打油詩與人員聯絡電話欄
         const footerStartRow = 3 + generatedRoster.length;
@@ -1977,8 +2138,12 @@
       if (curHol) {
         presetSel.value = curHol.presetKey || "custom";
         document.getElementById("admin-holiday-label").value = curHol.label || "";
+        document.getElementById("admin-holiday-all-off").checked = Boolean(curHol.allOff);
+        document.getElementById("admin-holiday-cny-festive").checked = Boolean(curHol.cnyFestive);
       } else {
         document.getElementById("admin-holiday-label").value = "";
+        document.getElementById("admin-holiday-all-off").checked = false;
+        document.getElementById("admin-holiday-cny-festive").checked = false;
       }
 
       const staffSel = document.getElementById("admin-annual-staff");
@@ -2012,16 +2177,20 @@
         const sourceTag = info.isCustom
           ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 font-bold">自訂</span>`
           : `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold">官方正日</span>`;
+        const extraTags =
+          (info.allOff ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-bold">全員休假</span>` : "") +
+          (info.cnyFestive ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-red-100 text-red-800 font-bold">🏮過年喜氣</span>` : "");
 
         const row = document.createElement("div");
         row.className = "flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 bg-white";
         row.innerHTML = `
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
             <span class="px-2.5 py-1 rounded-lg text-xs font-bold" style="background:${preset.dateBg};color:${preset.dateText};">${selectedMonth}/${dateStr}</span>
             <span class="px-3 py-1 rounded-lg text-xs font-bold" style="background:${preset.bg};color:${preset.text};">${icon} ${info.label || preset.defaultLabel}</span>
             ${sourceTag}
+            ${extraTags}
           </div>
-          <button type="button" class="text-xs px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold">關閉/移除</button>
+          <button type="button" class="text-xs px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold shrink-0">關閉/移除</button>
         `;
         row.querySelector("button").addEventListener("click", () => {
           const ymdKey = `${selectedYear}-${selectedMonth}-${parseInt(dateStr, 10)}`;
@@ -2167,8 +2336,12 @@
       if (curHol) {
         document.getElementById("admin-holiday-preset").value = curHol.presetKey || "custom";
         document.getElementById("admin-holiday-label").value = curHol.label || "";
+        document.getElementById("admin-holiday-all-off").checked = Boolean(curHol.allOff);
+        document.getElementById("admin-holiday-cny-festive").checked = Boolean(curHol.cnyFestive);
       } else {
         document.getElementById("admin-holiday-label").value = "";
+        document.getElementById("admin-holiday-all-off").checked = false;
+        document.getElementById("admin-holiday-cny-festive").checked = false;
       }
     });
 
@@ -2176,13 +2349,20 @@
       const dateStr = document.getElementById("admin-holiday-date").value;
       const presetKey = document.getElementById("admin-holiday-preset").value;
       const customLabel = document.getElementById("admin-holiday-label").value.trim();
+      const allOff = document.getElementById("admin-holiday-all-off").checked;
+      const cnyFestive = document.getElementById("admin-holiday-cny-festive").checked;
       const preset = HOLIDAY_PRESETS[presetKey] || HOLIDAY_PRESETS.custom;
       const ymdKey = `${selectedYear}-${selectedMonth}-${parseInt(dateStr, 10)}`;
+      const official = getOfficialHoliday(selectedYear, selectedMonth, dateStr);
 
       customHolidays[ymdKey] = {
         presetKey,
         label: customLabel || preset.defaultLabel,
-        icon: preset.icon
+        icon: preset.icon,
+        allOff,
+        cnyFestive,
+        cnyEarly: official && official.cnyEarly ? official.cnyEarly : "🏮 新春大吉・恭賀新禧 🧨",
+        cnyLate: official && official.cnyLate ? official.cnyLate : "🧧 財源廣進・業績長紅 ✨"
       };
       saveStorageJSON(STORAGE_KEY_CUSTOM_HOLIDAYS, customHolidays);
       renderAdminHolidayList();
@@ -2330,6 +2510,21 @@
       generateRoster();
     }
 
+    function loadCnySampleAndGenerate() {
+      selectedYear = 2027;
+      selectedMonth = 2;
+      document.getElementById("select-year").value = "2027";
+      document.getElementById("select-month").value = "2";
+      document.getElementById("raw-input").value = FEBRUARY_CNY_SAMPLE_TSV;
+      document.getElementById("roster-title-input").value = "2027 年 2 月值班表";
+      parsedSchedule = parseRawText(FEBRUARY_CNY_SAMPLE_TSV);
+      lastParsedRawText = FEBRUARY_CNY_SAMPLE_TSV;
+      highlightedStaff = null;
+      renderStaffCheckboxes();
+      renderIntegrityWarnings();
+      generateRoster();
+    }
+
     document.getElementById("rule-exclude-o").addEventListener("change", (e) => {
       const excludeO = e.target.checked;
       parsedSchedule.employees.forEach(emp => {
@@ -2396,6 +2591,7 @@
     });
 
     document.getElementById("btn-load-sample").addEventListener("click", loadSampleAndGenerate);
+    document.getElementById("btn-load-cny-sample").addEventListener("click", loadCnySampleAndGenerate);
 
     document.getElementById("btn-clear-input").addEventListener("click", () => {
       document.getElementById("raw-input").value = "";
