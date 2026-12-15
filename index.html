@@ -360,6 +360,11 @@
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
             </svg>
+            列印 / 存 PDF
+          </button>
+        </div>
+      </div>
+
       <!-- 提示微調與合規狀態 -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-amber-50 border border-amber-200 text-amber-900 rounded-xl px-3.5 py-2 text-xs no-print">
         <div class="flex items-center gap-2">
@@ -530,32 +535,10 @@
       warnings: []
     };
 
+    let lastParsedRawText = "";
     let generatedRoster = [];
     let highlightedStaff = null;
     let currentViolations = new Set(); // 儲存連莊違規格子的 key: `${dayIdx}-${shiftType}-${name}`
-
-    // =========================================================================
-    const JANUARY_SAMPLE_TSV = [
-      "員工代號\t日期\t1\t2\t3\t4\t5\t6\t7\t8\t9\t10\t11\t12\t13\t14\t15\t16\t17\t18\t19\t20\t21\t22\t23\t24\t25\t26\t27\t28\t29\t30\t31",
-      "\t星期\t五\t六\t日\t一\t二\t三\t四\t五\t六\t日\t一\t二\t三\t四\t五\t六\t日\t一\t二\t三\t四\t五\t六\t日\t一\t二\t三\t四\t五\t六\t日",
-      "80278\t陳德珊\t元旦\tO\t例\tO\tO\tO\t休\tO\tO\t例\tO\tO\tO\t休\tO\tO\t例\tO\tO\tO\t休\tO\tO\t例\tO\tO\tO\t休\tO\tO\t例",
-      "80210\t陳媺媐\t休\tA\tC\t例\tA\tC\t休\tA\tC\t元旦\tA\tC\t例\tA\tC\t休\tA\tC\t例\tA\tC\t休\tA\tC\t例\tA\tC\t休\tA\tC\tA",
-      "80267\t蔡威德\tC\t休\tA\tC\t例\tA\tC\t休\tA\tC\t例\tA\tC\t休\tA\tC\t例\tA\tC\t元旦\tA\tC\t休\tA\tC\t例\tA\tC\t休\tA\tC",
-      "80344\t黃振瑞\tA\tC\t例\tA\tC\t休\tA\tC\t元旦\tA\tC\t例\tA\tC\t休\tA\tC\t例\tA\tC\t休\tA\tC\t例\tA\tC\t休\tA\tC\tA\t例",
-      "40638\t洪瑞明\tA\t休\tC\tA\t例\tC\tA\t休\tC\tA\t例\tC\tA\t休\tC\tA\t例\tC\tA\t元旦\tC\tA\t休\tC\tA\t例\tC\tA\t休\tC\tA",
-      "80385\t黃煒森\t休\tC\tA\t例\tC\tA\t休\tC\tA\t元旦\tC\tA\t例\tC\tA\t休\tC\tA\t例\tC\tA\t休\tC\tA\t例\tC\tA\t休\tC\tA\tC",
-      "80362\t劉江偉\tC\tA\t例\tC\tA\t休\tC\tA\t元旦\tC\tA\t例\tC\tA\t休\tC\tA\t例\tC\tA\t休\tC\tA\t例\tC\tA\t休\tC\tA\t休\t例"
-    ].join("\n");
-
-    // 全域狀態管理
-    let parsedSchedule = {
-      dates: [],      // e.g. ["1", "2", ..., "31"]
-      weekdays: [],   // e.g. ["五", "六", ...]
-      employees: []   // [{ id, name, shifts: [], hasO: boolean, included: boolean }]
-    };
-
-    let generatedRoster = []; // [{ date, weekday, early: [name...], late: [name...], off: [{name, code}...], backup: ["", ""] }]
-    let highlightedStaff = null; // 當前高亮的同仁姓名
 
     // =========================================================================
     // 2. Toast 提示工具（絕不使用 alert）
@@ -575,12 +558,24 @@
       setTimeout(() => {
         toast.classList.add("opacity-0", "-translate-y-2");
         setTimeout(() => toast.remove(), 300);
-      }, 2800);
+      }, 3000);
     }
 
     // =========================================================================
-    // 3. 排班表解析引擎（支援 Tab / 逗號分隔、Excel 二維陣列）
+    // 3. 排班表解析引擎（支援 Tab / 逗號 / 空白分隔與 Excel 二維陣列）
     // =========================================================================
+    function extractDayNumber(cellText) {
+      const s = String(cellText || "").trim();
+      if (!s) return null;
+      // 支援 "1", "01", "1日", "1/1", "2026/1/1", "1-1"
+      if (/^\d{1,2}$/.test(s)) return parseInt(s, 10);
+      const daySuffix = s.match(/^(\d{1,2})日$/);
+      if (daySuffix) return parseInt(daySuffix[1], 10);
+      const slashOrDash = s.match(/(?:^\d{4}[\/\-])?\d{1,2}[\/\-](\d{1,2})$/);
+      if (slashOrDash) return parseInt(slashOrDash[1], 10);
+      return null;
+    }
+
     function parseMatrixToSchedule(matrix) {
       // 過濾完全空白的列
       const rows = matrix
@@ -591,13 +586,17 @@
         throw new Error("排班表資料列數不足，請確認是否包含日期與員工班別。");
       }
 
-      // 尋找包含日期 1, 2, 3... 的列
+      // 尋找包含連續日期 1, 2, 3... 的列
       let dateRowIdx = -1;
       let dateStartCol = -1;
 
-      for (let r = 0; r < Math.min(rows.length, 6); r++) {
-        for (let c = 0; c < rows[r].length - 3; c++) {
-          if (rows[r][c] === "1" && rows[r][c + 1] === "2" && rows[r][c + 2] === "3") {
+      for (let r = 0; r < Math.min(rows.length, 8); r++) {
+        for (let c = 0; c < rows[r].length - 2; c++) {
+          if (
+            extractDayNumber(rows[r][c]) === 1 &&
+            extractDayNumber(rows[r][c + 1]) === 2 &&
+            extractDayNumber(rows[r][c + 2]) === 3
+          ) {
             dateRowIdx = r;
             dateStartCol = c;
             break;
@@ -607,15 +606,15 @@
       }
 
       if (dateRowIdx === -1) {
-        throw new Error("找不到日期列（需包含連續的 1, 2, 3...）。");
+        throw new Error("找不到日期列（需包含連續的 1, 2, 3...，請確認有一起複製日期標題列）。");
       }
 
       // 擷取日期陣列
       const dates = [];
       for (let c = dateStartCol; c < rows[dateRowIdx].length; c++) {
-        const val = rows[dateRowIdx][c];
-        if (val !== "" && !isNaN(Number(val))) {
-          dates.push(val);
+        const dayNum = extractDayNumber(rows[dateRowIdx][c]);
+        if (dayNum !== null && dayNum >= 1 && dayNum <= 31) {
+          dates.push(String(dayNum));
         } else if (dates.length > 0) {
           break;
         }
@@ -634,10 +633,10 @@
       if (dateRowIdx + 1 < rows.length) {
         const nextRow = rows[dateRowIdx + 1];
         const sampleSlice = nextRow.slice(dateStartCol, dateStartCol + Math.min(7, numDays));
-        const matchCount = sampleSlice.filter(v => weekdayChars.includes(v)).length;
+        const matchCount = sampleSlice.filter(v => weekdayChars.includes(v.replace(/^星期|^週/, ""))).length;
         if (matchCount >= 3) {
           weekdayRowIdx = dateRowIdx + 1;
-          weekdays = nextRow.slice(dateStartCol, dateStartCol + numDays);
+          weekdays = nextRow.slice(dateStartCol, dateStartCol + numDays).map(v => v.replace(/^星期|^週/, ""));
         }
       }
 
@@ -663,6 +662,9 @@
           id = "";
         }
         if (!name) continue;
+
+        // 略過明顯的合計/備註列
+        if (/^(合計|總計|備註|人數|早班|晚班|休假)$/.test(name)) continue;
 
         const actualCols = row.length - dateStartCol;
         if (actualCols < numDays) {
@@ -690,10 +692,72 @@
       }
 
       if (employees.length === 0) {
-        throw new Error("未解析到任何員工排班資料，請檢查格式。");
+        throw new Error("未解析到任何員工排班資料，請檢查姓名與班別是否對齊。");
       }
 
       return { dates, weekdays, employees, warnings };
+    }
+
+    function parseRawText(text) {
+      const lines = text.split(/\r?\n/).filter(line => line.trim() !== "");
+      if (lines.length === 0) {
+        throw new Error("輸入內容為空。");
+      }
+      // 判斷分隔符號：優先 Tab，其次逗號，最後多個空白
+      const hasTab = lines.some(line => line.includes("\t"));
+      let matrix;
+      if (hasTab) {
+        matrix = lines.map(line => line.split("\t"));
+      } else if (lines.some(line => line.includes(","))) {
+        matrix = lines.map(line => line.split(","));
+      } else {
+        matrix = lines.map(line => line.trim().split(/\s+/));
+      }
+      return parseMatrixToSchedule(matrix);
+    }
+
+    // =========================================================================
+    // 4. 渲染人員勾選清單與資料完整性警示
+    // =========================================================================
+    function renderStaffCheckboxes() {
+      const container = document.getElementById("staff-checkbox-list");
+      const badge = document.getElementById("staff-count-badge");
+      container.innerHTML = "";
+
+      const includedCount = parsedSchedule.employees.filter(e => e.included).length;
+      badge.textContent = `${includedCount} / ${parsedSchedule.employees.length} 人`;
+
+      if (parsedSchedule.employees.length === 0) {
+        container.innerHTML = `<div class="col-span-full text-xs text-slate-400 text-center py-2">尚未解析到員工資料</div>`;
+        return;
+      }
+
+      parsedSchedule.employees.forEach((emp, idx) => {
+        const label = document.createElement("label");
+        label.className = `flex items-center gap-1.5 px-2 py-1.5 rounded-lg border text-xs cursor-pointer transition ${
+          emp.included
+            ? "bg-white border-rose-200 text-slate-800 font-semibold"
+            : "bg-slate-100 border-slate-200 text-slate-400"
+        }`;
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = emp.included;
+        checkbox.className = "rounded text-rose-600 focus:ring-rose-500";
+        checkbox.addEventListener("change", (e) => {
+          parsedSchedule.employees[idx].included = e.target.checked;
+          renderStaffCheckboxes();
+          generateRoster();
+        });
+
+        const textSpan = document.createElement("span");
+        textSpan.className = "truncate";
+        textSpan.textContent = emp.hasO ? `${emp.name} (含O)` : emp.name;
+
+        label.appendChild(checkbox);
+        label.appendChild(textSpan);
+        container.appendChild(label);
+      });
     }
 
     function renderIntegrityWarnings() {
@@ -712,49 +776,6 @@
         (moreCount > 0 ? `<div class="text-rose-600">...另有 ${moreCount} 筆空白或異常欄位</div>` : "");
     }
 
-        // 若姓名為空但代號有值，直接把代號當姓名
-        if (!name && id) {
-          name = id;
-          id = "";
-        }
-        if (!name) continue; // 略過空列或合計列
-
-        const shifts = [];
-        for (let d = 0; d < numDays; d++) {
-          shifts.push((row[dateStartCol + d] || "").trim());
-        }
-
-        // 檢查是否含有 'O'（通常為主管）
-        const hasO = shifts.some(s => s.toUpperCase() === "O");
-
-        employees.push({
-          id,
-          name,
-          shifts,
-          hasO,
-          included: !hasO // 預設排除含 O 的主管
-        });
-      }
-
-      if (employees.length === 0) {
-        throw new Error("未解析到任何員工排班資料，請檢查格式。");
-      }
-
-      return { dates, weekdays, employees };
-    }
-
-    function parseRawText(text) {
-      const lines = text.split(/\r?\n/).filter(line => line.trim() !== "");
-      if (lines.length === 0) {
-        throw new Error("輸入內容為空。");
-      }
-      // 判斷分隔符號：優先使用 Tab，否則使用逗號
-      const hasTab = lines.some(line => line.includes("\t"));
-      const delimiter = hasTab ? "\t" : ",";
-      const matrix = lines.map(line => line.split(delimiter));
-      return parseMatrixToSchedule(matrix);
-    }
-
     // =========================================================================
     // 5. 核心演算法：嚴格早/晚班獨立不連莊 + 公平輪流排序
     // =========================================================================
@@ -766,8 +787,11 @@
           return;
         }
 
-        if (parsedSchedule.employees.length === 0) {
+        // 若文字內容有變更或尚未解析，立刻重新解析
+        if (rawText !== lastParsedRawText || parsedSchedule.employees.length === 0) {
           parsedSchedule = parseRawText(rawText);
+          lastParsedRawText = rawText;
+          highlightedStaff = null;
           renderStaffCheckboxes();
           renderIntegrityWarnings();
         }
@@ -906,7 +930,7 @@
         }
 
         recomputeAndRenderAll();
-        showToast("已依據嚴格早/晚班獨立輪流規則完成值班表！", "success");
+        showToast(`已成功產生 ${numDays} 天值班表（共 ${activeEmployees.length} 人）！`, "success");
       } catch (err) {
         console.error(err);
         showToast("產生失敗：" + err.message, "error");
@@ -1107,7 +1131,6 @@
           if (rank === 1) {
             s.early1++;
             s.total1++;
-            // 排除單人值班情況：僅當該班 >= 2 人且上次早班也是 1 班時判定為連莊
             if (day.early.length >= 2 && s.lastMorningRank === 1) {
               s.violations.push(`${day.date}日(早)`);
               currentViolations.add(`${dayIdx}-early-${name}`);
@@ -1236,7 +1259,6 @@
         showToast("尚未產生值班表！", "error");
         return;
       }
-      // 建立帶 inline style 的 HTML 表格，複製貼到 Excel 可保留底色與結構
       const title = document.getElementById("roster-title-input").value.trim() || "值班表";
       const container = document.createElement("div");
       container.style.position = "fixed";
@@ -1325,7 +1347,6 @@
           { s: { r: 1, c: 11 }, e: { r: 1, c: 12 } }
         ];
 
-        // 設定欄寬
         ws["!cols"] = [
           { wch: 6 }, { wch: 6 },
           { wch: 10 }, { wch: 10 }, { wch: 10 },
@@ -1352,6 +1373,8 @@
       document.getElementById("raw-input").value = JANUARY_SAMPLE_TSV;
       document.getElementById("roster-title-input").value = "一月值班表";
       parsedSchedule = parseRawText(JANUARY_SAMPLE_TSV);
+      lastParsedRawText = JANUARY_SAMPLE_TSV;
+      highlightedStaff = null;
       renderStaffCheckboxes();
       renderIntegrityWarnings();
       generateRoster();
@@ -1374,18 +1397,20 @@
         const text = e.target.value.trim();
         if (!text) {
           parsedSchedule = { dates: [], weekdays: [], employees: [], warnings: [] };
+          lastParsedRawText = "";
           renderStaffCheckboxes();
           renderIntegrityWarnings();
           return;
         }
         try {
           parsedSchedule = parseRawText(text);
+          lastParsedRawText = text;
           renderStaffCheckboxes();
           renderIntegrityWarnings();
         } catch (err) {
-          // 使用者可能還在貼上或編輯中，不打擾
+          // 編輯過程中先不彈錯，按下「一鍵產生值班表」時再顯示詳細錯誤原因
         }
-      }, 300);
+      }, 250);
     });
 
     // 上傳 Excel / CSV 檔案解析
@@ -1402,11 +1427,12 @@
           const worksheet = workbook.Sheets[firstSheetName];
           const matrix = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: "" });
 
-          // 同步轉成 TSV 放入 textarea 方便檢視
           const tsvText = matrix.map(row => row.join("\t")).join("\n");
           document.getElementById("raw-input").value = tsvText;
 
           parsedSchedule = parseMatrixToSchedule(matrix);
+          lastParsedRawText = tsvText.trim();
+          highlightedStaff = null;
           renderStaffCheckboxes();
           renderIntegrityWarnings();
           generateRoster();
@@ -1426,6 +1452,7 @@
     document.getElementById("btn-clear-input").addEventListener("click", () => {
       document.getElementById("raw-input").value = "";
       parsedSchedule = { dates: [], weekdays: [], employees: [], warnings: [] };
+      lastParsedRawText = "";
       renderStaffCheckboxes();
       renderIntegrityWarnings();
       showToast("已清空輸入區", "info");
