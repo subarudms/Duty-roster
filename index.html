@@ -181,6 +181,23 @@
       background-color: #eff6ff;
     }
 
+    /* 底部聯絡電話與打油詩表：確保電話號碼完整不截斷 */
+    .contact-table {
+      table-layout: auto;
+    }
+    .contact-table td {
+      overflow: visible;
+      text-overflow: clip;
+      white-space: nowrap;
+      padding: 4px 6px;
+    }
+    .contact-phone-cell {
+      white-space: nowrap;
+      font-family: 'Inter', monospace;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
     /* 列印專用樣式：確保單頁 A4 完整呈現 */
     @media print {
       @page {
@@ -670,6 +687,20 @@
             </div>
             <div id="admin-holiday-list" class="space-y-2"></div>
           </div>
+
+          <!-- 每月業績打油詩自訂區 -->
+          <div class="bg-pink-50/70 border border-pink-200 rounded-xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="font-bold text-sm text-pink-900">🧧 <span id="admin-verse-month-label">1 月</span>業績打油詩設定</div>
+              <button id="btn-reset-verse" type="button" class="text-xs text-pink-700 hover:text-rose-700 underline">還原該月預設</button>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="admin-verse-input" type="text" placeholder="請輸入本月業績打油詩..." class="flex-1 rounded-xl border border-pink-300 px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-rose-400 outline-none" />
+              <button id="btn-save-verse" type="button" class="px-4 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs sm:text-sm font-bold shadow-xs transition shrink-0">
+                儲存打油詩
+              </button>
+            </div>
+          </div>
         </div>
 
         <!-- Tab 3: 特休假標示管理 -->
@@ -726,7 +757,7 @@
       "員工代號\t日期\t1\t2\t3\t4\t5\t6\t7\t8\t9\t10\t11\t12\t13\t14\t15\t16\t17\t18\t19\t20\t21\t22\t23\t24\t25\t26\t27\t28\t29\t30\t31",
       "\t星期\t五\t六\t日\t一\t二\t三\t四\t五\t六\t日\t一\t二\t三\t四\t五\t六\t日\t一\t二\t三\t四\t五\t六\t日\t一\t二\t三\t四\t五\t六\t日",
       "80278\t陳德珊\t元旦\tO\t例\tO\tO\tO\t休\tO\tO\t例\tO\tO\tO\t休\tO\tO\t例\tO\tO\tO\t休\tO\tO\t例\tO\tO\tO\t休\tO\tO\t例",
-      "80210\t陳嫩嬰\t休\tA\tC\t例\tA\tC\t休\tA\tC\t元旦\tA\tC\t例\tA\tC\t休\tA\tC\t例\tA\tC\t休\tA\tC\t例\tA\tC\t休\tA\tC\tA",
+      "80210\t陳媺媐\t休\tA\tC\t例\tA\tC\t休\tA\tC\t元旦\tA\tC\t例\tA\tC\t休\tA\tC\t例\tA\tC\t休\tA\tC\t例\tA\tC\t休\tA\tC\tA",
       "80267\t蔡威德\tC\t休\tA\tC\t例\tA\tC\t休\tA\tC\t例\tA\tC\t休\tA\tC\t例\tA\tC\t元旦\tA\tC\t休\tA\tC\t例\tA\tC\t休\tA\tC",
       "80344\t黃振瑞\tA\tC\t例\tA\tC\t休\tA\tC\t元旦\tA\tC\t例\tA\tC\t休\tA\tC\t例\tA\tC\t休\tA\tC\t例\tA\tC\t休\tA\tC\tA\t例",
       "40638\t洪瑞明\tA\t休\tC\tA\t例\tC\tA\t休\tC\tA\t例\tC\tA\t休\tC\tA\t例\tC\tA\t元旦\tC\tA\t休\tC\tA\t例\tC\tA\t休\tC\tA",
@@ -735,18 +766,34 @@
     ].join("\n");
 
     // 1/1 初始排序偏好（早班洪瑞明1、黃振瑞2；晚班蔡威德1、劉江偉2）
-    const INITIAL_TIE_BREAK_ORDER = ["洪瑞明", "蔡威德", "黃煒森", "陳嫩嬰", "黃振瑞", "劉江偉"];
+    const INITIAL_TIE_BREAK_ORDER = ["洪瑞明", "蔡威德", "黃煒森", "陳媺媐", "黃振瑞", "劉江偉"];
 
     // 預設人員通訊錄
     const DEFAULT_STAFF_DIRECTORY = [
       { id: "80278", name: "所長", phone: "0981896433", isManager: true },
-      { id: "80210", name: "陳嫩嬰", phone: "0933604101", isManager: false },
+      { id: "80210", name: "陳媺媐", phone: "0933604101", isManager: false },
       { id: "80344", name: "黃振瑞", phone: "0970000513", isManager: false },
       { id: "40638", name: "洪瑞明", phone: "", isManager: false },
       { id: "80267", name: "蔡威德", phone: "0927120031", isManager: false },
       { id: "80385", name: "黃煒森", phone: "0936636387", isManager: false },
       { id: "80362", name: "劉江偉", phone: "0931936724", isManager: false }
     ];
+
+    // 每月業績打油詩預設庫（1 月至 12 月）
+    const DEFAULT_MONTHLY_VERSES = {
+      1: "元旦開春迎財神，開門紅單接不完！",
+      2: "新春納福迎貴客，賀歲紅包業績旺！",
+      3: "春風得意好氣象，賞車下訂一把罩！",
+      4: "四月春光財氣旺，成交簽單響噹噹！",
+      5: "五月溫馨好運來，訂單爆表笑開懷！",
+      6: "端午划龍拼衝刺，年中達標奪第一！",
+      7: "七月盛夏人氣旺，火熱簽單創輝煌！",
+      8: "八月爸氣衝業績，好事成雙單不停！",
+      9: "九月團圓好兆頭，秋收大單入袋中！",
+      10: "十全十美迎國慶，業績翻倍慶豐收！",
+      11: "雙十一來衝一波，紅盤大賣好彩頭！",
+      12: "年終衝刺創高峰，訂單用光大豐收！"
+    };
 
     // 10 種國定假日與特殊假日彩蛋配色主題庫
     const HOLIDAY_PRESETS = {
@@ -791,10 +838,10 @@
         "9-15": { presetKey: "midautumn", label: "中秋快樂", icon: "🌕" }
       }
     };
-
-    const STORAGE_KEY_DIR = "duty_roster_staff_directory_v3";
+    const STORAGE_KEY_DIR = "duty_roster_staff_directory_v4";
     const STORAGE_KEY_CUSTOM_HOLIDAYS = "duty_roster_custom_holidays_v3";
     const STORAGE_KEY_ANNUAL = "duty_roster_annual_leaves_v3";
+    const STORAGE_KEY_VERSES = "duty_roster_monthly_verses_v1";
 
     function loadStorageJSON(key, fallback) {
       try {
@@ -821,10 +868,19 @@
     // customHolidays 以 "YYYY-M-D" 為鍵，值為 { presetKey, label, icon? } 或 { disabled: true }
     let customHolidays = loadStorageJSON(STORAGE_KEY_CUSTOM_HOLIDAYS, {});
     let annualLeaveMarks = loadStorageJSON(STORAGE_KEY_ANNUAL, {});
+    let customMonthlyVerses = loadStorageJSON(STORAGE_KEY_VERSES, {});
     let lastParsedRawText = "";
     let generatedRoster = [];
     let highlightedStaff = null;
     let currentViolations = new Set();
+
+    function getMonthlyVerse(month) {
+      const m = String(month);
+      if (customMonthlyVerses[m] && customMonthlyVerses[m].trim() !== "") {
+        return customMonthlyVerses[m].trim();
+      }
+      return DEFAULT_MONTHLY_VERSES[month] || DEFAULT_MONTHLY_VERSES[1];
+    }
 
     // 嚴格取得某日的國定假日正日或使用者自訂特殊假日（絕不從同仁排班移休推斷）
     function getOfficialHoliday(year, month, dayStr) {
@@ -1408,20 +1464,23 @@
       if (!tbody) return;
 
       const list = staffDirectory;
+      const verse = getMonthlyVerse(selectedMonth);
+
       let html = `
         <tr>
           <td colspan="2" class="bg-slate-100 font-bold text-xs">來店接序</td>
           <td class="bg-black text-white font-bold">1</td>
           <td class="bg-black text-white font-bold">2</td>
           <td class="bg-black text-white font-bold">3</td>
-          <td colspan="8" class="text-left px-3 text-xs text-rose-600 font-bold" contenteditable="true" title="點擊可編輯備註">
-            ※ 排序公平輪流，請同仁依 1 → 2 → 3 順序接序服務（金色「特休」為特休假標示）
+          <td colspan="8" class="text-center px-3 text-sm text-rose-600 font-extrabold tracking-wide bg-rose-50/40">
+            ${verse}
           </td>
         </tr>
       `;
 
-      const perRow = 4;
-      const totalRows = Math.max(2, Math.ceil(list.length / perRow));
+      // 每列 3 組人員（姓名 | 完整電話），自動依人數擴充列數且不顯示任何後台提示文字
+      const perRow = 3;
+      const totalRows = Math.max(1, Math.ceil(list.length / perRow));
       for (let r = 0; r < totalRows; r++) {
         html += `<tr>`;
         if (r === 0) {
@@ -1430,18 +1489,23 @@
           html += `<td colspan="2" class="bg-white"></td>`;
         }
 
-        let usedCols = 2;
+        // 配比：左欄 2 + 第1組(名1+電2) + 第2組(名2+電2) + 第3組(名2+電2) = 13 欄
+        const pairColSpans = [
+          { nameSpan: 1, phoneSpan: 2 },
+          { nameSpan: 2, phoneSpan: 2 },
+          { nameSpan: 2, phoneSpan: 2 }
+        ];
+
         for (let i = 0; i < perRow; i++) {
           const item = list[r * perRow + i];
+          const spans = pairColSpans[i];
           if (item) {
-            html += `<td class="font-bold bg-slate-50 text-xs">${item.name}</td>`;
-            html += `<td class="text-xs font-mono">${item.phone || ""}</td>`;
-            usedCols += 2;
+            html += `<td colspan="${spans.nameSpan}" class="font-bold bg-slate-50 text-xs whitespace-nowrap">${item.name}</td>`;
+            html += `<td colspan="${spans.phoneSpan}" class="text-xs contact-phone-cell bg-white">${item.phone || ""}</td>`;
+          } else {
+            html += `<td colspan="${spans.nameSpan}" class="bg-white"></td>`;
+            html += `<td colspan="${spans.phoneSpan}" class="bg-white"></td>`;
           }
-        }
-        if (usedCols < 13) {
-          const hint = r === 0 ? "（可至後台管理修改人員與電話）" : "";
-          html += `<td colspan="${13 - usedCols}" class="bg-white text-[11px] text-slate-400">${hint}</td>`;
         }
         html += `</tr>`;
       }
@@ -1652,6 +1716,27 @@
         ]);
       });
 
+      // 加入「來店接序」與本月業績打油詩
+      aoa.push([
+        "來店接序", "", "1", "2", "3",
+        getMonthlyVerse(selectedMonth), "", "", "", "", "", "", ""
+      ]);
+
+      // 加入完整人員聯絡電話表（每列 3 組）
+      const perRow = 3;
+      const totalRows = Math.max(1, Math.ceil(staffDirectory.length / perRow));
+      for (let r = 0; r < totalRows; r++) {
+        const p0 = staffDirectory[r * perRow];
+        const p1 = staffDirectory[r * perRow + 1];
+        const p2 = staffDirectory[r * perRow + 2];
+        aoa.push([
+          r === 0 ? "休 假" : "", "",
+          p0 ? p0.name : "", p0 ? (p0.phone || "") : "", "",
+          p1 ? p1.name : "", "", p1 ? (p1.phone || "") : "", "",
+          p2 ? p2.name : "", "", p2 ? (p2.phone || "") : "", ""
+        ]);
+      }
+
       return aoa;
     }
 
@@ -1725,6 +1810,41 @@
         </tr>`;
       });
 
+      // 複製時同步包含「來店接序」打油詩與完整聯絡電話表
+      const verse = getMonthlyVerse(selectedMonth);
+      rowsHtml += `<tr>
+        <td colspan="2" style="text-align:center;background:#f1f5f9;font-weight:bold;border:1px solid #333;">來店接序</td>
+        <td style="text-align:center;background:#000;color:#fff;font-weight:bold;border:1px solid #333;">1</td>
+        <td style="text-align:center;background:#000;color:#fff;font-weight:bold;border:1px solid #333;">2</td>
+        <td style="text-align:center;background:#000;color:#fff;font-weight:bold;border:1px solid #333;">3</td>
+        <td colspan="8" style="text-align:center;background:#fff1f2;color:#e11d48;font-weight:bold;border:1px solid #333;">${verse}</td>
+      </tr>`;
+
+      const perRow = 3;
+      const totalRows = Math.max(1, Math.ceil(staffDirectory.length / perRow));
+      const pairColSpans = [
+        { nameSpan: 1, phoneSpan: 2 },
+        { nameSpan: 2, phoneSpan: 2 },
+        { nameSpan: 2, phoneSpan: 2 }
+      ];
+      for (let r = 0; r < totalRows; r++) {
+        let dirRow = r === 0
+          ? `<td colspan="2" style="text-align:center;background:#4BA3B8;color:#fff;font-weight:bold;border:1px solid #333;">休 假</td>`
+          : `<td colspan="2" style="border:1px solid #333;"></td>`;
+        for (let i = 0; i < perRow; i++) {
+          const item = staffDirectory[r * perRow + i];
+          const spans = pairColSpans[i];
+          if (item) {
+            dirRow += `<td colspan="${spans.nameSpan}" style="text-align:center;background:#f8fafc;font-weight:bold;border:1px solid #333;white-space:nowrap;">${item.name}</td>`;
+            dirRow += `<td colspan="${spans.phoneSpan}" style="text-align:center;border:1px solid #333;white-space:nowrap;">${item.phone || ""}</td>`;
+          } else {
+            dirRow += `<td colspan="${spans.nameSpan}" style="border:1px solid #333;"></td>`;
+            dirRow += `<td colspan="${spans.phoneSpan}" style="border:1px solid #333;"></td>`;
+          }
+        }
+        rowsHtml += `<tr>${dirRow}</tr>`;
+      }
+
       container.innerHTML = `<table style="border-collapse:collapse;">${rowsHtml}</table>`;
       document.body.appendChild(container);
 
@@ -1763,6 +1883,25 @@
           { s: { r: 1, c: 11 }, e: { r: 1, c: 12 } }
         ];
 
+        // 合併底部「來店接序」、打油詩與人員聯絡電話欄
+        const footerStartRow = 3 + generatedRoster.length;
+        ws["!merges"].push(
+          { s: { r: footerStartRow, c: 0 }, e: { r: footerStartRow, c: 1 } },
+          { s: { r: footerStartRow, c: 5 }, e: { r: footerStartRow, c: 12 } }
+        );
+        const dirRowsCount = Math.max(1, Math.ceil(staffDirectory.length / 3));
+        for (let r = 0; r < dirRowsCount; r++) {
+          const rowIdx = footerStartRow + 1 + r;
+          ws["!merges"].push(
+            { s: { r: rowIdx, c: 0 }, e: { r: rowIdx, c: 1 } },
+            { s: { r: rowIdx, c: 3 }, e: { r: rowIdx, c: 4 } },
+            { s: { r: rowIdx, c: 5 }, e: { r: rowIdx, c: 6 } },
+            { s: { r: rowIdx, c: 7 }, e: { r: rowIdx, c: 8 } },
+            { s: { r: rowIdx, c: 9 }, e: { r: rowIdx, c: 10 } },
+            { s: { r: rowIdx, c: 11 }, e: { r: rowIdx, c: 12 } }
+          );
+        }
+
         ws["!cols"] = [
           { wch: 6 }, { wch: 6 },
           { wch: 10 }, { wch: 10 }, { wch: 10 },
@@ -1788,6 +1927,8 @@
     function openAdminModal(defaultTab = "holidays", preselectDate = null) {
       document.getElementById("admin-modal").classList.remove("hidden");
       document.getElementById("admin-holiday-ym-label").textContent = `${selectedYear} 年 ${selectedMonth} 月`;
+      document.getElementById("admin-verse-month-label").textContent = `${selectedMonth} 月`;
+      document.getElementById("admin-verse-input").value = getMonthlyVerse(selectedMonth);
       populateAdminDropdowns(preselectDate);
       switchAdminTab(defaultTab);
       renderAdminHolidayList();
@@ -2060,6 +2201,26 @@
       showToast(`已還原 ${selectedYear} 年 ${selectedMonth} 月官方預設國定假日`, "info");
     });
 
+    document.getElementById("btn-save-verse").addEventListener("click", () => {
+      const val = document.getElementById("admin-verse-input").value.trim();
+      if (!val) {
+        delete customMonthlyVerses[String(selectedMonth)];
+      } else {
+        customMonthlyVerses[String(selectedMonth)] = val;
+      }
+      saveStorageJSON(STORAGE_KEY_VERSES, customMonthlyVerses);
+      renderContactTable();
+      showToast(`已更新 ${selectedMonth} 月業績打油詩！`, "success");
+    });
+
+    document.getElementById("btn-reset-verse").addEventListener("click", () => {
+      delete customMonthlyVerses[String(selectedMonth)];
+      saveStorageJSON(STORAGE_KEY_VERSES, customMonthlyVerses);
+      document.getElementById("admin-verse-input").value = getMonthlyVerse(selectedMonth);
+      renderContactTable();
+      showToast(`已還原 ${selectedMonth} 月預設打油詩`, "info");
+    });
+
     document.getElementById("btn-add-annual").addEventListener("click", () => {
       const dateStr = document.getElementById("admin-annual-date").value;
       const name = document.getElementById("admin-annual-staff").value;
@@ -2147,6 +2308,7 @@
       document.getElementById("roster-title-input").value = `${selectedYear} 年 ${selectedMonth} 月值班表`;
       if (generatedRoster.length > 0) {
         renderRosterTable();
+        renderContactTable();
       }
     }
 
